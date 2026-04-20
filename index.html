@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supplier Selection Dashboard</title>
+<style>
+:root {
+  --bg:#f4f7fb; --card:#ffffff; --text:#142238; --muted:#5f6f86; --line:#d8e0ea;
+  --blue:#1976d2; --blue-soft:#edf5ff; --green:#137a46; --green-soft:#e9f7ef;
+  --amber:#9a6700; --amber-soft:#fff5db; --red:#b42318; --red-soft:#fdecec;
+  --shadow:0 8px 24px rgba(20,34,56,0.06);
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text); }
+.wrap { max-width:1700px; margin:0 auto; padding:20px; }
+.hero,.card,.table-wrap,.tab-btn,.glossary-card,.slider-card,.logic-card,.soft-card { background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); }
+.hero { padding:22px; margin-bottom:16px; }
+.hero h1 { margin:0 0 8px; font-size:30px; }
+.hero p { margin:0; color:var(--muted); line-height:1.6; }
+.tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.tab-btn { padding:12px 16px; cursor:pointer; font-weight:700; border-radius:16px; }
+.tab-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+.card { padding:18px; margin-bottom:16px; }
+.card h2, .card h3 { margin:0 0 12px; }
+.card p, .helper { color:var(--muted); line-height:1.55; }
+.section-title { margin:0 0 12px; font-size:18px; }
+.summary-filters,.score-filters,.raw-filters,.override-head {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:12px; margin-bottom:14px;
+}
+.raw-filters { grid-template-columns:2fr 1fr 1fr 1fr; }
+input[type=text], input[type=number], select {
+  width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:14px; font-size:14px; background:#fff; color:var(--text);
+}
+input[type=range] { width:100%; }
+.table-wrap { overflow:auto; }
+table { width:100%; border-collapse:collapse; min-width:1200px; }
+th, td { padding:11px 10px; border-bottom:1px solid #eef2f7; text-align:left; font-size:13px; vertical-align:top; }
+thead th { background:#f1f5fb; position:sticky; top:0; z-index:1; white-space:nowrap; }
+tr:hover td { background:#fbfdff; }
+.summary-table table { min-width:1500px; }
+.pill { display:inline-block; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.low { background:var(--green-soft); color:var(--green); }
+.medium { background:var(--amber-soft); color:var(--amber); }
+.high { background:var(--red-soft); color:var(--red); }
+.blue { background:var(--blue-soft); color:var(--blue); }
+.small { font-size:12px; color:var(--muted); }
+.slider-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:18px;
+}
+.slider-card { padding:16px 18px; }
+.slider-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.slider-title { font-size:17px; font-weight:700; }
+.slider-value { font-size:16px; font-weight:700; color:#2757d5; }
+.logic-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+}
+.logic-card { padding:18px; }
+.logic-card h3 { margin:0 0 8px; font-size:18px; }
+.logic-card p { margin:0 0 14px; color:var(--muted); line-height:1.5; }
+.form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.form-grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.field label { display:block; margin-bottom:6px; font-size:12px; color:var(--muted); font-weight:700; }
+.override-editor { margin-top:8px; }
+.soft-card { padding:16px; }
+.change-log { max-height:240px; overflow:auto; }
+.change-log-item { padding:10px 0; border-bottom:1px solid #eef2f7; font-size:13px; }
+.badge { font-weight:700; font-size:12px; color:var(--blue); background:var(--blue-soft); display:inline-block; padding:4px 8px; border-radius:999px; margin-bottom:8px; }
+.glossary-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.glossary-card { padding:16px; }
+.glossary-card h4 { margin:0 0 8px; font-size:17px; }
+.btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.btn {
+  border:1px solid var(--line); background:#fff; border-radius:14px; padding:11px 14px; font-weight:700; cursor:pointer;
+}
+.btn.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+.default-hint { font-size:11px; color:var(--muted); font-weight:600; }
+.section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.section-head h3, .section-head h2 { margin:0; }
+.scorecard-table table { min-width:1700px; }
+.scorecard-table th.comments-col { min-width:420px; }
+.scorecard-table td.comments-cell { min-width:420px; max-width:520px; white-space:normal; line-height:1.35; }
+.kv { display:grid; grid-template-columns:180px 1fr; gap:10px; }
+tfoot td { font-weight:700; background:#fafcff; }
+@media (max-width:1200px) {
+  .slider-grid, .logic-grid, .glossary-grid, .summary-filters, .score-filters, .raw-filters, .form-grid-2, .form-grid-3, .form-grid-4, .override-head {
+    grid-template-columns:1fr;
+  }
+}
+
+.hero-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.hero-title { flex:1; min-width:0; }
+.help-link-btn {
+  background:var(--blue-soft); color:var(--blue); border:1px solid #cfe0ff; border-radius:14px;
+  padding:10px 14px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.help-link-btn:hover { filter:brightness(0.98); }
+.help-overlay {
+  position:fixed; inset:0; background:rgba(20,34,56,0.34); display:none; align-items:center; justify-content:center;
+  padding:24px; z-index:1000;
+}
+.help-overlay.open { display:flex; }
+.help-modal {
+  width:min(980px, 100%); max-height:88vh; overflow:auto; background:var(--card); border:1px solid var(--line);
+  border-radius:24px; box-shadow:0 20px 50px rgba(20,34,56,0.22); padding:22px;
+}
+.help-modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:8px; }
+.help-modal-head h2 { margin:0; }
+.help-close { min-width:88px; }
+.help-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
+.help-card {
+  background:#fbfdff; border:1px solid #e8eef7; border-radius:18px; padding:16px;
+}
+.help-card h3 { margin:0 0 8px; font-size:17px; }
+.help-card p, .help-card li { color:var(--muted); line-height:1.55; }
+.help-card ul, .help-card ol { margin:8px 0 0 18px; padding:0; }
+.help-span-2 { grid-column:span 2; }
+@media (max-width:1200px) {
+  .hero-head, .help-modal-head, .help-grid { grid-template-columns:1fr; }
+  .hero-head { flex-direction:column; align-items:flex-start; }
+  .help-grid { display:grid; }
+  .help-span-2 { grid-column:span 1; }
+}
+
+
+.rfq-frame-wrap{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.rfq-frame{width:100%;height:1600px;border:0;background:#fff;display:block}
+
+
+.rfq-toolbar{display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;align-items:end;margin-bottom:16px}
+.rfq-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.rfq-stat{padding:16px;border:1px solid var(--line);border-radius:18px;background:#f8fbff}
+.rfq-stat .value{font-size:24px;font-weight:700;margin-bottom:4px}
+.rfq-stat .label{font-size:12px;color:var(--muted)}
+.rfq-sections{display:flex;flex-direction:column;gap:14px}
+.rfq-section{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.rfq-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;background:#fbfdff}
+.rfq-section-head:hover{background:#f4f8ff}
+.rfq-section-left{display:flex;align-items:center;gap:12px}
+.rfq-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;border:1px solid var(--line)}
+.rfq-title{font-size:16px;font-weight:700}
+.rfq-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.rfq-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.rfq-chevron{transition:transform .2s ease}
+.rfq-chevron.open{transform:rotate(90deg)}
+.rfq-section-body{display:none;padding:0 18px 18px}
+.rfq-section-body.open{display:block}
+.rfq-group{border:1px solid #eaf0f7;border-radius:18px;padding:14px 16px;margin-top:12px;background:#ffffff}
+.rfq-group-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rfq-dot{width:9px;height:9px;border-radius:50%}
+.rfq-group-title{font-size:14px;font-weight:700}
+.rfq-q-list{display:flex;flex-direction:column;gap:8px}
+.rfq-q-item{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f7}
+.rfq-q-item:last-child{border-bottom:none}
+.rfq-q-num{font-size:12px;font-weight:700;color:var(--blue)}
+.rfq-q-text{font-size:13px;line-height:1.55}
+.rfq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rfq-tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.rfq-tag.req{background:var(--red-soft);color:var(--red)}
+.rfq-tag.pref{background:var(--amber-soft);color:var(--amber)}
+.rfq-tag.info{background:var(--blue-soft);color:var(--blue)}
+@media (max-width:1200px){.rfq-toolbar,.rfq-stats{grid-template-columns:1fr}.rfq-q-item{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-head">
+      <div class="hero-title">
+        <h1>Advanced Manufacturing Supplier Selection Dashboard</h1>
+        <p>This interactive tool evaluates suppliers for EV, aerospace, drone, and battery-style hardware using weighted sourcing logic across cost, quality, lead time, compliance, capacity, resilience, geopolitical exposure, and engineering support. Use <strong>User Inputs</strong> to tune global weights, create category/component-specific overrides, and control scoring logic. Review recommendations in <strong>Summary</strong>, detailed calculations in <strong>Supplier Scorecard</strong>, and source records in <strong>Supplier Data</strong>.</p>
+      </div>
+      <button class="help-link-btn" id="openHowToUseBtn" type="button">How to Use the Dashboard</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="summary">Summary</button>
+    <button class="tab-btn" data-tab="inputs">User Inputs</button>
+    <button class="tab-btn" data-tab="scorecard">Supplier Scorecard</button>
+    <button class="tab-btn" data-tab="data">Supplier Data</button>
+    <button class="tab-btn" data-tab="rfq">RFQ Questionnaire</button>
+    <button class="tab-btn" data-tab="glossary">Glossary</button>
+  </div>
+
+  <section id="summary" class="tab-panel active">
+    <div class="card">
+      <h2>Summary Filters</h2>
+      <div class="summary-filters">
+        <input type="text" id="summarySearch" placeholder="Search component, supplier, country...">
+        <select id="summaryComponentFilter"></select>
+        <select id="summaryCategoryFilter"></select>
+        <select id="summaryRecommendationFilter">
+          <option value="">All sourcing recommendations</option>
+          <option value="Dual">Dual source recommended</option>
+          <option value="Single">Single source acceptable</option>
+        </select>
+      </div>
+      <div class="table-wrap summary-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Category</th>
+              <th>Best Supplier</th>
+              <th>Primary Score</th>
+              <th>Why Selected</th>
+              <th>Alternative Supplier</th>
+              <th>Alternative Score</th>
+              <th>Sourcing Recommendation</th>
+              <th>Warnings</th>
+              <th>Weight Profile</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="inputs" class="tab-panel">
+    <div class="card">
+      <h2>User Inputs</h2>
+      <p class="helper">Global weights apply to all suppliers unless a category-specific or component-specific override is saved. Component overrides take priority over category overrides. Scores are normalized back to a 100-point scale.</p>
+
+      <div class="slider-grid" id="globalWeightGrid"></div>
+      <div class="small" id="globalWeightNote"></div>
+      <div class="btn-row"><button class="btn" id="resetGlobalWeights">Reset Global Weights to Default</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Scoped Weight Overrides</h2>
+      <p class="helper">Use this section when you want one sourcing family to behave differently from the rest of the dashboard. Example: keep global weights unchanged, but increase quality and resilience for Airframe &amp; Structure.</p>
+      <div class="override-head">
+        <div class="field">
+          <label>Override scope</label>
+          <select id="overrideScopeType">
+            <option value="category">Category override</option>
+            <option value="component">Component override</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target</label>
+          <select id="overrideTarget"></select>
+        </div>
+        <div class="field">
+          <label>Profile name</label>
+          <input type="text" id="overrideName" placeholder="Example: Airframe launch profile">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn primary" id="saveOverrideBtn" style="width:100%;">Save Override</button>
+        </div>
+      </div>
+
+      <div class="slider-grid override-editor" id="overrideWeightGrid"></div>
+      <div class="btn-row"><button class="btn" id="resetOverrideDraft">Reset Current Override Editor to Default</button></div>
+
+      <div class="soft-card">
+        <h3 class="section-title">Applied Overrides</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Profile</th>
+                <th>Scope</th>
+                <th>Target</th>
+                <th>Weights</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="overrideTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Scoring Logic Controls</h2>
+      <div class="logic-grid">
+        <div class="logic-card">
+          <div class="section-head"><h3>Cost scoring bands</h3><button class="btn reset-section" data-reset-section="cost">Reset to Default</button></div>
+          <p>The dashboard compares supplier price to the lowest price for the same component.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>≤ ratio gets High</label><input type="number" step="0.01" id="costRatioHigh" value="1.10"></div>
+            <div class="field"><label>≤ ratio gets Medium</label><input type="number" step="0.01" id="costRatioMedium" value="1.35"></div>
+            <div class="field"><label>High score</label><input type="number" id="costScoreHigh" value="10"></div>
+            <div class="field"><label>Medium score</label><input type="number" id="costScoreMedium" value="7"></div>
+            <div class="field"><label>Low score</label><input type="number" id="costScoreLow" value="4"></div>
+            <div class="field"><label>Very high cost score</label><input type="number" id="costScoreVeryLow" value="1"></div>
+          </div>
+        </div>
+
+        <div class="logic-card">
+          <div class="section-head"><h3>Quality scoring bands</h3><button class="btn reset-section" data-reset-section="quality">Reset to Default</button></div>
+          <p>Users can define the points each quality rating should receive before weight scaling.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>5-star score</label><input type="number" id="q5" value="10"></div>
+            <div class="field"><label>4-star score</label><input type="number" id="q4" value="8"></div>
+            <div class="field"><label>3-star score</label><input type="number" id="q3" value="6"></div>
+            <div class="field"><label>2-star score</label><input type="number" id="q2" value="3"></div>
+            <div class="field"><label>1-star score</label><input type="number" id="q1" value="1"></div>
+          </div>
+        </div>
+
+        <div class="logic-card">
+          <div class="section-head"><h3>Lead-time scoring bands</h3><button class="btn reset-section" data-reset-section="lead">Reset to Default</button></div>
+          <p>Faster suppliers score better. Thresholds can be tightened for launch-critical programs.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>Fast threshold (weeks)</label><input type="number" id="ltFast" value="4"></div>
+            <div class="field"><label>Medium threshold (weeks)</label><input type="number" id="ltMedium" value="8"></div>
+            <div class="field"><label>Lead risk threshold</label><input type="number" id="ltRisk" value="12"></div>
+            <div class="field"><label>Fast score</label><input type="number" id="ltFastScore" value="10"></div>
+            <div class="field"><label>Medium score</label><input type="number" id="ltMediumScore" value="7"></div>
+            <div class="field"><label>Long score</label><input type="number" id="ltLongScore" value="4"></div>
+            <div class="field"><label>Very long score</label><input type="number" id="ltVeryLongScore" value="1"></div>
+          </div>
+        </div>
+
+        <div class="logic-card">
+          <h3>Geo risk and compliance</h3>
+          <p>Use these controls when the program is more or less sensitive to geopolitical exposure and formal certifications.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>Low geo risk score</label><input type="number" id="geoLow" value="10"></div>
+            <div class="field"><label>Medium geo risk score</label><input type="number" id="geoMedium" value="6"></div>
+            <div class="field"><label>High geo risk score</label><input type="number" id="geoHigh" value="2"></div>
+            <div class="field"><label>Certification-rich score</label><input type="number" id="compFull" value="10"></div>
+            <div class="field"><label>Base compliant score</label><input type="number" id="compBase" value="6"></div>
+            <div class="field"><label>NDAA required</label>
+              <select id="ndaaRequired">
+                <option value="yes" selected>Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="logic-card">
+          <h3>Capacity and resilience</h3>
+          <p>Capacity reflects volume readiness. Resilience rewards second-site optionality and surge flexibility.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>Capacity fully ready score</label><input type="number" id="capHigh" value="10"></div>
+            <div class="field"><label>Capacity partial score</label><input type="number" id="capMedium" value="7"></div>
+            <div class="field"><label>Capacity weak score</label><input type="number" id="capLow" value="4"></div>
+            <div class="field"><label>Second site bonus</label><input type="number" id="resSecondSite" value="5"></div>
+            <div class="field"><label>Surge ≥ 30% bonus</label><input type="number" id="resHighSurge" value="5"></div>
+            <div class="field"><label>Surge 15–29% bonus</label><input type="number" id="resMidSurge" value="3"></div>
+          </div>
+        </div>
+
+        <div class="logic-card">
+          <h3>Engineering support</h3>
+          <p>Strong supplier collaboration matters more during DFM, launch, and validation-heavy programs.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>Strong support score</label><input type="number" id="engStrong" value="5"></div>
+            <div class="field"><label>Moderate support score</label><input type="number" id="engModerate" value="3"></div>
+            <div class="field"><label>Basic support score</label><input type="number" id="engBasic" value="1"></div>
+            <div class="field"><label>Dual-source score gap threshold</label><input type="number" id="dualGap" value="8"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Track of Changes Made</h2>
+      <p class="helper">This log helps the user remember what changed from the original model during the current session.</p>
+      <div class="change-log" id="changeLog"></div>
+    </div>
+  </section>
+
+  <section id="scorecard" class="tab-panel">
+    <div class="card">
+      <h2>Supplier Scorecard</h2>
+      <div class="score-filters">
+        <input type="text" id="searchScorecard" placeholder="Search component or supplier">
+        <select id="scorecardComponentFilter"></select>
+        <select id="scorecardCategoryFilter"></select>
+        <select id="scorecardStatusFilter"></select>
+      </div>
+      <div class="table-wrap scorecard-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th>Country</th>
+              <th>Total Score</th>
+              <th>Status</th>
+              <th>Weight Profile</th>
+              <th>Cost</th>
+              <th>Quality</th>
+              <th>Lead Time</th>
+              <th>Geo Risk</th>
+              <th>Compliance</th>
+              <th>Capacity</th>
+              <th>Resilience</th>
+              <th>Engineering</th>
+              <th class="comments-col">Comments</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" class="tab-panel">
+    <div class="card">
+      <h2>Supplier Data</h2>
+      <div class="raw-filters">
+        <input type="text" id="searchRaw" placeholder="Search supplier, component, country">
+        <select id="rawCategoryFilter"></select>
+        <select id="rawGeoFilter">
+          <option value="">All geo risk</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+        <select id="rawNdaaFilter">
+          <option value="">All NDAA status</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component ID</th>
+              <th>Component</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th>Country</th>
+              <th>Geo Risk</th>
+              <th>Quality</th>
+              <th>Unit Price</th>
+              <th>Lead Time</th>
+              <th>MOQ</th>
+              <th>NDAA</th>
+              <th>Certifications</th>
+              <th>Monthly Capacity</th>
+              <th>Surge Capacity</th>
+              <th>Second Site</th>
+              <th>Tooling Ownership</th>
+              <th>Financial Stability</th>
+              <th>Engineering Support</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="rawBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  
+
+  
+  <section id="rfq" class="tab-panel">
+    <div class="card">
+      <h2>RFQ Questionnaire</h2>
+      <p class="helper">Use this section as a supplier-facing RFQ questionnaire and capability assessment guide. It is organized into universal questions, category-specific diligence prompts, and country-specific compliance checks. The styling matches the rest of the dashboard so it reads like a native sourcing workflow tab.</p>
+      <div class="rfq-toolbar">
+        <div class="field">
+          <label>Filter by section</label>
+          <select id="rfqSectionFilter">
+            <option value="all">All Sections</option>
+            <option value="universal">A — Universal (All Suppliers)</option>
+            <option value="airframe">B1 — Airframe &amp; Structure</option>
+            <option value="propulsion">B2 — Propulsion (Motors &amp; ESCs)</option>
+            <option value="power">B3 — Power &amp; Energy (Batteries)</option>
+            <option value="avionics">B4 — Avionics &amp; Flight Control</option>
+            <option value="navigation">B5 — Navigation &amp; Sensing</option>
+            <option value="communication">B6 — Communication &amp; ADS-B</option>
+            <option value="payload">B7 — Payload &amp; Delivery</option>
+            <option value="safety">B8 — Safety &amp; Redundancy</option>
+            <option value="ground">B9 — Ground Support</option>
+            <option value="country">C — Country-Specific</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Country filter</label>
+          <select id="rfqCountryFilter">
+            <option value="all">All Countries</option>
+            <option value="china">🇨🇳 China</option>
+            <option value="germany">🇩🇪 Germany</option>
+            <option value="japan">🇯🇵 Japan</option>
+            <option value="southkorea">🇰🇷 South Korea</option>
+            <option value="taiwan">🇹🇼 Taiwan</option>
+            <option value="switzerland">🇨🇭 Switzerland</option>
+            <option value="canada">🇨🇦 Canada</option>
+            <option value="uk">🇬🇧 United Kingdom</option>
+            <option value="australia">🇦🇺 Australia</option>
+            <option value="eu">🇪🇺 EU (General)</option>
+          </select>
+        </div>
+        <button class="btn" id="rfqExpandCollapse">Collapse All</button>
+      </div>
+      <div class="rfq-stats">
+        <div class="rfq-stat"><div class="value" id="rfqStatQ">0</div><div class="label">Total questions shown</div></div>
+        <div class="rfq-stat"><div class="value" id="rfqStatReq">0</div><div class="label">Required questions</div></div>
+        <div class="rfq-stat"><div class="value" id="rfqStatSec">0</div><div class="label">Sections shown</div></div>
+        <div class="rfq-stat"><div class="value" id="rfqStatCat">0</div><div class="label">Category groups shown</div></div>
+      </div>
+      <div id="rfqSections" class="rfq-sections"></div>
+    </div>
+  </section>
+
+
+  <section id="glossary" class="tab-panel">
+    <div class="card">
+      <h2>Glossary</h2>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </div>
+  </section>
+</div>
+
+<div class="help-overlay" id="helpOverlay" aria-hidden="true">
+  <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="help-modal-head">
+      <div>
+        <h2 id="helpModalTitle">How to Use the Dashboard</h2>
+        <p class="helper">Use this guide when you want to explain the dashboard quickly in an interview or onboard a new user without changing the structure of the tool.</p>
+      </div>
+      <button class="btn help-close" id="closeHowToUseBtn" type="button">Close</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-card help-span-2">
+        <h3>What this dashboard does</h3>
+        <p>This tool helps identify the best supplier for each component using weighted sourcing logic across cost competitiveness, quality, lead time, geopolitical exposure, compliance, capacity readiness, resilience, and engineering support. It is designed for advanced manufacturing sourcing decisions in EV, aerospace, drone, and battery supply chains.</p>
+      </div>
+      <div class="help-card">
+        <h3>1. Start in Summary</h3>
+        <ul>
+          <li>Use filters to narrow by component, category, or sourcing recommendation.</li>
+          <li>Review the best supplier, alternative supplier, and active weight profile.</li>
+          <li>Read the warnings column to spot lead-time, compliance, and concentration risks.</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h3>2. Adjust strategy in User Inputs</h3>
+        <ul>
+          <li>Change global weights when you want the full dashboard to reflect a different sourcing strategy.</li>
+          <li>Use scoring logic controls when you want to redefine what counts as high, medium, or low performance.</li>
+          <li>Use Reset to Default buttons to return a section to the original model.</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h3>3. Use scoped overrides</h3>
+        <p>Create a category or component override when one family should behave differently from the rest of the dashboard.</p>
+        <ul>
+          <li><strong>Component override</strong> takes highest priority.</li>
+          <li><strong>Category override</strong> applies if no component override exists.</li>
+          <li><strong>Global weights</strong> apply when no override is active.</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h3>4. Validate in Supplier Scorecard</h3>
+        <ul>
+          <li>See the detailed score breakdown by supplier and component.</li>
+          <li>Use this tab to explain why one supplier ranked above another.</li>
+          <li>The comments column summarizes the major sourcing strengths and weaknesses.</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h3>5. Check Supplier Data</h3>
+        <ul>
+          <li>Review the raw supplier records used for scoring.</li>
+          <li>Validate certifications, NDAA status, capacity, second site, and engineering support.</li>
+          <li>Use this tab when someone asks where a score came from.</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h3>6. Use Glossary for explanations</h3>
+        <ul>
+          <li>Glossary defines each score and why it matters.</li>
+          <li>Helpful for interview walkthroughs and executive-style reviews.</li>
+          <li>Use it when you want the tool to explain itself.</li>
+        </ul>
+      </div>
+      <div class="help-card help-span-2">
+        <h3>Example sourcing walkthrough</h3>
+        <ol>
+          <li>Open <strong>Summary</strong> and filter to one component such as an airframe or propulsion part.</li>
+          <li>Review the recommended supplier and the alternative supplier.</li>
+          <li>Open <strong>User Inputs</strong> and increase Quality and Resilience for that category.</li>
+          <li>Return to <strong>Summary</strong> and observe whether the recommendation changes.</li>
+          <li>Open <strong>Supplier Scorecard</strong> to explain why the final ranking changed.</li>
+        </ol>
+        <p><strong>When dual sourcing is better:</strong> choose dual sourcing when the top suppliers are close in score, when geographic concentration is high, when resilience is weak, or when lead-time risk is elevated. Choose single sourcing when one supplier clearly leads and the risk profile remains acceptable.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW_ROWS = [{"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Toray Composite Materials America", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$180\u2013$320/kg prepreg", "moq": "50 kg", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,200 kg/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Toray T700/T800 series; aerospace-grade UAV prepreg; CA distributor (Tacoma, WA)"}, {"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Hexcel Corporation", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$380/kg", "moq": "50 kg", "lead_time": "3\u20135 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001", "monthly_capacity": "800 kg/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "HexPly M78 & M901 prepregs; authorized UAV distributor Coast-Line Intl (CA)"}, {"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "DragonPlate (Allred & Associates)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$90\u2013$250/kg sheet", "moq": "5 sheets", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001", "monthly_capacity": "600 sheets/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Off-shelf + custom UAV parts; ships same-week from NY; good for prototyping"}, {"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Protech Composites", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$70\u2013$180/kg", "moq": "10 kg", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 30", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,200 kg/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "UAV-focused CF sheet & tube supplier; WA state"}, {"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "SGL Carbon", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$160\u2013$300/kg", "moq": "100 kg", "lead_time": "6\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001", "monthly_capacity": "800 kg/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Premium aerospace CF fiber; longer lead; good second source for EU-origin diversity"}, {"component_id": "AF-01", "component": "Carbon fiber fuselage", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Xinbo Composites", "country": "China", "geo_risk": "High", "quality_rating": 3, "unit_price": "$35\u2013$80/kg", "moq": "100 kg", "lead_time": "8\u201314 wks incl. ship", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "800 kg/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Basic", "notes": "Low cost; high geo risk; tariff exposure; NDAA concern for defense-adjacent use"}, {"component_id": "AF-02", "component": "EPS/polystyrene outer shell", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Universal Forest Products", "country": "USA", "geo_risk": "Low", "quality_rating": 3, "unit_price": "$2\u2013$8/unit", "moq": "500 units", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 15", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Commodity EPS foam; easily dual-sourced; very low supply risk"}, {"component_id": "AF-02", "component": "EPS/polystyrene outer shell", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Radva Corporation", "country": "USA", "geo_risk": "Low", "quality_rating": 3, "unit_price": "$3\u2013$10/unit custom", "moq": "200 units", "lead_time": "2\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 30", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Basic", "notes": "Custom EPS molding for aerospace; VA-based"}, {"component_id": "AF-02", "component": "EPS/polystyrene outer shell", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Styrochem International", "country": "Finland", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$4\u2013$12/unit", "moq": "300 units", "lead_time": "6\u20138 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "High-quality EPS; European origin adds geo diversity"}, {"component_id": "AF-03", "component": "Fixed wing panel (CF)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Toray Composite Materials America", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$400/kg prepreg", "moq": "50 kg", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,200 kg/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Primary wing spar and skin material; T800 series standard"}, {"component_id": "AF-03", "component": "Fixed wing panel (CF)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Teijin Carbon America", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$190\u2013$360/kg", "moq": "50 kg", "lead_time": "3\u20135 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "800 kg/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Tenax-E HTS40 and STS40 fibers; aerospace-qualified"}, {"component_id": "AF-03", "component": "Fixed wing panel (CF)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Solvay Composite Materials", "country": "Belgium", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$220\u2013$420/kg", "moq": "100 kg", "lead_time": "7\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001", "monthly_capacity": "2,000 kg/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "CYCOM aerospace prepregs; used in UAV wing structures globally"}, {"component_id": "AF-03", "component": "Fixed wing panel (CF)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Mitsubishi Chemical Advanced Materials", "country": "Japan", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$210\u2013$390/kg", "moq": "50 kg", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,200 kg/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "TR50S/TR30S fiber; Japan-origin; lower geo risk than China"}, {"component_id": "AF-04", "component": "Tail assembly (elevator + rudder)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Protech Composites", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$150\u2013$400/assembly", "moq": "20 units", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "Custom UAV tail structures; CNC cut CF panels"}, {"component_id": "AF-04", "component": "Tail assembly (elevator + rudder)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "DragonPlate", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$120\u2013$350/assembly", "moq": "10 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Basic", "notes": "Standard CF shapes adaptable for tail structures"}, {"component_id": "AF-04", "component": "Tail assembly (elevator + rudder)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "CRP Technology (CRP USA)", "country": "Italy", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$300\u2013$700/assembly", "moq": "10 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Windform XT2 composite; flight-validated UAV structures; premium quality"}, {"component_id": "AF-05", "component": "Servo actuators (control surfaces)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Hitec RCD (Servoland)", "country": "South Korea", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$40\u2013$180/unit", "moq": "50 units", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Industry standard for UAV servos; HS-5086WP, D645MW widely used; ships from CA"}, {"component_id": "AF-05", "component": "Servo actuators (control surfaces)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Futaba Corporation", "country": "Japan", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$50\u2013$200/unit", "moq": "20 units", "lead_time": "3\u20136 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "BLS and S series digital servos; widely used in professional UAVs"}, {"component_id": "AF-05", "component": "Servo actuators (control surfaces)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "MKS Servos USA", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$60\u2013$220/unit", "moq": "10 units", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "High-torque digital servos; US stocking distributor; NDAA-friendly"}, {"component_id": "AF-05", "component": "Servo actuators (control surfaces)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Savox Servos", "country": "Taiwan", "geo_risk": "Medium", "quality_rating": 4, "unit_price": "$35\u2013$160/unit", "moq": "50 units", "lead_time": "3\u20135 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Cost-effective UAV-grade servos; Taiwan origin reduces China geo risk"}, {"component_id": "AF-05", "component": "Servo actuators (control surfaces)", "category": "Airframe & Structure", "platform": "P1/P2", "supplier_name": "Volz Servos", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$150\u2013$500/unit", "moq": "10 units", "lead_time": "6\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Aerospace-certified DA servos; used in military UAVs; highest reliability tier"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "KDE Direct", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$120\u2013$450/unit", "moq": "10 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "NDAA-compliant; industrial UAV motors; manufactured USA; preferred for defense-adjacent programs"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "T-Motor (Nanchang)", "country": "China", "geo_risk": "High", "quality_rating": 5, "unit_price": "$60\u2013$280/unit", "moq": "10 units", "lead_time": "4\u20138 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "World-leading UAV motor quality; dominates market; high geo + NDAA risk"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "NeuMotors", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$600/unit", "moq": "5 units", "lead_time": "2\u20136 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "High-end aerospace UAV motors; used in research & military programs"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Hacker Motor GmbH", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$80\u2013$350/unit", "moq": "10 units", "lead_time": "5\u20139 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "High-efficiency BLDC motors; popular in fixed-wing UAV applications"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Plettenberg Motoren", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$180\u2013$700/unit", "moq": "5 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Premium CF motors; very high efficiency; aerospace-grade"}, {"component_id": "PR-01", "component": "Brushless DC motor (cruise)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Lumenier (GetFPV/TBS)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$50\u2013$180/unit", "moq": "10 units", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Commercial UAV motors; good availability; ships from FL"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Hobbywing Technology", "country": "China", "geo_risk": "High", "quality_rating": 5, "unit_price": "$45\u2013$280/unit", "moq": "10 units", "lead_time": "3\u20137 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Global market leader; Platinum & XRotor series for UAV; high geo + NDAA risk"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Castle Creations", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$60\u2013$350/unit", "moq": "5 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "NDAA-compliant; engineered USA; Talon series for fixed-wing; preferred backup"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "T-Motor (ESC line)", "country": "China", "geo_risk": "High", "quality_rating": 5, "unit_price": "$40\u2013$220/unit", "moq": "10 units", "lead_time": "4\u20138 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Matched to T-Motor motors; high quality but China-sourced"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Advanced Power Drives (APD)", "country": "UK", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$80\u2013$400/unit", "moq": "5 units", "lead_time": "5\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Defence-grade ESCs; high reliability; used in military UAVs; UK-origin"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Currawong Engineering", "country": "Australia", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$150\u2013$500/unit", "moq": "5 units", "lead_time": "7\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Velocity ESC; aerospace-grade; used in BVLOS commercial platforms"}, {"component_id": "PR-02", "component": "Electronic Speed Controller (ESC)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Embention", "country": "Spain", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$100\u2013$350/unit", "moq": "5 units", "lead_time": "8\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Industrial UAV ESC + autopilot integration; EU-origin"}, {"component_id": "PR-03", "component": "Fixed propellers (main)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "KDE Direct (CF Propellers)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$80\u2013$220/pair", "moq": "10 pairs", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "CNC-balanced CF propeller blades; UAV-grade; US-made"}, {"component_id": "PR-03", "component": "Fixed propellers (main)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "T-Motor Propellers", "country": "China", "geo_risk": "High", "quality_rating": 5, "unit_price": "$25\u2013$90/pair", "moq": "20 pairs", "lead_time": "4\u20138 wks", "ndaa_ok": "No", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "2,500 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "High quality; affordable; China geo risk"}, {"component_id": "PR-03", "component": "Fixed propellers (main)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "APC Propellers", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$15\u2013$60/unit", "moq": "20 units", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Nylon/glass-filled propellers; wide size range; Woodland CA \u2192 SF ~1 day"}, {"component_id": "PR-03", "component": "Fixed propellers (main)", "category": "Propulsion", "platform": "P1/P2", "supplier_name": "Mejzlik Propellers", "country": "Czech Republic", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$40\u2013$120/unit", "moq": "10 units", "lead_time": "6\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Premium CF competition props; European; high performance"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Grepow / Tattu (Shenzhen)", "country": "China", "geo_risk": "High", "quality_rating": 5, "unit_price": "$280\u2013$650/pack", "moq": "10 units", "lead_time": "4\u20138 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 60", "certifications": "ISO 9001, UN38.3, IEC 62133", "monthly_capacity": "3,000 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Market leader UAV LiPo; Tattu Pro series; 600+ cycle life; primary risk: China geo + tariff"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "MaxAmps Lithium Batteries", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$400\u2013$900/pack", "moq": "5 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Hand-assembled USA; serves Boeing, NASA, DoD; NDAA-safe; Spokane WA"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Epec Engineered Technologies", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$350\u2013$800/pack custom", "moq": "10 units", "lead_time": "4\u20138 wks custom", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 30", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Custom UAV battery packs; US-assembled; military program experience"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Tianjin Lishen Battery", "country": "China", "geo_risk": "High", "quality_rating": 4, "unit_price": "$200\u2013$500/pack", "moq": "50 units", "lead_time": "6\u201312 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, UN38.3, IEC 62133", "monthly_capacity": "3,000 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Basic", "notes": "Large-scale Li-ion cell mfr; custom packs; high geo risk; EV/drone dual use"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "EaglePicher Technologies", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$600\u2013$1,500/pack", "moq": "5 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 45", "certifications": "ISO 9001, UN38.3, IEC 62133", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Aerospace-grade Li batteries; DoD contractor; premium tier; long lead"}, {"component_id": "PW-01", "component": "LiPo/Li-ion main flight battery", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Kokam (SFC Energy)", "country": "South Korea", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$400\u2013$850/pack", "moq": "10 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, UN38.3, IEC 62133", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "High-energy LiPo cells for UAV; Korea-origin; lower geo risk than China"}, {"component_id": "PW-02", "component": "Battery Management System (BMS)", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Texas Instruments", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$15\u2013$60/IC", "moq": "100 units", "lead_time": "8\u201320 wks (chip shortage risk)", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "BQ series BMS ICs; widely used; fab risk: semiconductor shortage 2021\u201323 still echoing"}, {"component_id": "PW-02", "component": "Battery Management System (BMS)", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Analog Devices (ADI)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$20\u2013$80/IC", "moq": "50 units", "lead_time": "10\u201324 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "LTC6811 multi-cell BMS; aerospace-grade; long lead during shortages"}, {"component_id": "PW-02", "component": "Battery Management System (BMS)", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Digi-Key (distributor \u2014 TI/ADI)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$18\u2013$75/IC", "moq": "1 unit", "lead_time": "In-stock to 2 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Distributor with buffer stock; best for spot buying; Thief River Falls MN \u2192 SF ~4 days ship"}, {"component_id": "PW-02", "component": "Battery Management System (BMS)", "category": "Power & Energy", "platform": "P1/P2", "supplier_name": "Renesas Electronics", "country": "Japan", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$12\u2013$55/IC", "moq": "100 units", "lead_time": "12\u201320 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, UN38.3", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "ISL943x BMS IC family; Japan fab; good geo diversity from US/China"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "u-blox AG", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$35\u2013$280/unit", "moq": "10 units", "lead_time": "4\u201312 wks (varies by model)", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "ZED-F9P RTK (cm-level); NEO-M9N (0.7m); market-leading drone GNSS; Swiss fab"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Trimble (OEM GNSS)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/unit", "moq": "5 units", "lead_time": "6\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "High-precision GNSS boards; used in commercial UAV survey platforms"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Novatel (Hexagon)", "country": "Canada", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$300\u2013$1,200/unit", "moq": "5 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "OEM-7 series; RTK; used in autonomous vehicles and UAVs; premium tier"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Septentrio", "country": "Belgium", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$400\u2013$1,500/unit", "moq": "2 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "mosaic-X5 module; anti-jamming/spoofing; BVLOS-grade; used in Zipline-adjacent platforms"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Beitian Communication (CUAV distributor)", "country": "China", "geo_risk": "High", "quality_rating": 3, "unit_price": "$15\u2013$80/unit", "moq": "5 units", "lead_time": "3\u20136 wks", "ndaa_ok": "No", "alt_suppliers": 6, "payment_terms": "Net 15", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "u-blox chipset reseller; cheap but geo risk + authenticity concerns"}, {"component_id": "NA-01", "component": "GNSS / GPS module", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Matek Systems", "country": "Taiwan", "geo_risk": "Medium", "quality_rating": 4, "unit_price": "$25\u2013$90/unit", "moq": "10 units", "lead_time": "3\u20136 wks", "ndaa_ok": "Yes", "alt_suppliers": 6, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "SAM-M10Q & M9N-based modules; good quality/price; Taiwan-origin"}, {"component_id": "NA-02", "component": "Computer vision / optical sensor", "category": "Navigation & Sensing", "platform": "P2", "supplier_name": "Sony Semiconductor Solutions", "country": "Japan", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$40\u2013$200/sensor", "moq": "50 units", "lead_time": "10\u201320 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "IMX series CMOS sensors; gold standard for UAV vision; design-in lead is long"}, {"component_id": "NA-02", "component": "Computer vision / optical sensor", "category": "Navigation & Sensing", "platform": "P2", "supplier_name": "OmniVision Technologies", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$15\u2013$100/sensor", "moq": "100 units", "lead_time": "14\u201326 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "OV series CMOS; widely used; fab in Taiwan; semiconductor lead risk"}, {"component_id": "NA-02", "component": "Computer vision / optical sensor", "category": "Navigation & Sensing", "platform": "P2", "supplier_name": "ON Semiconductor (onsemi)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$20\u2013$120/sensor", "moq": "50 units", "lead_time": "16\u201328 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "AR0234 global shutter; used in UAV obstacle avoidance"}, {"component_id": "NA-02", "component": "Computer vision / optical sensor", "category": "Navigation & Sensing", "platform": "P2", "supplier_name": "Teledyne FLIR", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/unit", "moq": "5 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Boson thermal + visible sensors; used in delivery drone obstacle detection"}, {"component_id": "NA-03", "component": "Obstacle avoidance sensor", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Garmin LiDAR-Lite (Acuity)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$130\u2013$250/unit", "moq": "10 units", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "LiDAR-Lite v3/v4; popular UAV rangefinder; good availability"}, {"component_id": "NA-03", "component": "Obstacle avoidance sensor", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Benewake (TF-series LiDAR)", "country": "China", "geo_risk": "High", "quality_rating": 4, "unit_price": "$60\u2013$250/unit", "moq": "10 units", "lead_time": "4\u20138 wks", "ndaa_ok": "No", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "TFmini/TFLuna widely adopted; low cost; high geo risk"}, {"component_id": "NA-03", "component": "Obstacle avoidance sensor", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Leddartech", "country": "Canada", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$600/unit", "moq": "5 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Pixell solid-state LiDAR; automotive + UAV; Canada-origin"}, {"component_id": "NA-03", "component": "Obstacle avoidance sensor", "category": "Navigation & Sensing", "platform": "P1/P2", "supplier_name": "Ouster (Lidar \u2014 now Sense)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$3,000\u2013$8,000/unit", "moq": "1 unit", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "OS0 series; high-end 3D lidar; premium; used in autonomous delivery"}, {"component_id": "CM-01", "component": "LTE / 4G cellular modem", "category": "Communication", "platform": "P1/P2", "supplier_name": "Sierra Wireless (Semtech)", "country": "Canada", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$80\u2013$250/module", "moq": "10 units", "lead_time": "6\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "RV55 / EM919x LTE Cat 12; widely used in BVLOS UAV C2 links"}, {"component_id": "CM-01", "component": "LTE / 4G cellular modem", "category": "Communication", "platform": "P1/P2", "supplier_name": "Telit Cinterion", "country": "UK", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$60\u2013$200/module", "moq": "10 units", "lead_time": "8\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "LM940 LTE-A module; used in UAV telemetry; UK-origin"}, {"component_id": "CM-01", "component": "LTE / 4G cellular modem", "category": "Communication", "platform": "P1/P2", "supplier_name": "u-blox (SARA-R4 / LARA-R6)", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$45\u2013$150/module", "moq": "50 units", "lead_time": "8\u201318 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "LTE-M/NB-IoT + Cat 1; compact UAV form factor; Swiss design"}, {"component_id": "CM-01", "component": "LTE / 4G cellular modem", "category": "Communication", "platform": "P1/P2", "supplier_name": "Quectel Wireless", "country": "China", "geo_risk": "High", "quality_rating": 4, "unit_price": "$25\u2013$100/module", "moq": "50 units", "lead_time": "4\u201310 wks", "ndaa_ok": "No", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Basic", "notes": "EC21/EC25 LTE modules; very low cost; high geo risk; NDAA concern"}, {"component_id": "CM-01", "component": "LTE / 4G cellular modem", "category": "Communication", "platform": "P1/P2", "supplier_name": "SkyWave (Iridium ecosystem)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$200\u2013$500/module", "moq": "5 units", "lead_time": "4\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Satellite backup to LTE for remote ops; adds resilience"}, {"component_id": "CM-02", "component": "RF telemetry module", "category": "Communication", "platform": "P1/P2", "supplier_name": "Microhard Systems", "country": "Canada", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$150\u2013$600/unit", "moq": "5 units", "lead_time": "4\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "pDDL900 / n920 series; UAV datalink standard; BVLOS proven"}, {"component_id": "CM-02", "component": "RF telemetry module", "category": "Communication", "platform": "P1/P2", "supplier_name": "FreeWave Technologies", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/unit", "moq": "5 units", "lead_time": "4\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "900 MHz FHSS; used in BVLOS military and commercial drones; CO-based"}, {"component_id": "CM-02", "component": "RF telemetry module", "category": "Communication", "platform": "P1/P2", "supplier_name": "RFD (RFDesign Pty)", "country": "Australia", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$80\u2013$300/unit", "moq": "5 units", "lead_time": "5\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "RFD900x; popular MAVLink telemetry radio; 40km+ range"}, {"component_id": "CM-02", "component": "RF telemetry module", "category": "Communication", "platform": "P1/P2", "supplier_name": "Digi International (XBee)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$40\u2013$180/unit", "moq": "10 units", "lead_time": "2\u20136 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "XBee 900HP; reliable mesh-capable; lower bandwidth but robust"}, {"component_id": "CM-04", "component": "ADS-B transponder", "category": "Communication", "platform": "P1/P2", "supplier_name": "uAvionix", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/unit", "moq": "5 units", "lead_time": "In-stock to 4 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "ping200XR (TSO-certified); #1 UAV ADS-B brand; FAA-approved BVLOS; Bozeman MT"}, {"component_id": "CM-04", "component": "ADS-B transponder", "category": "Communication", "platform": "P1/P2", "supplier_name": "Sagetech Avionics", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$800\u2013$2,500/unit", "moq": "2 units", "lead_time": "4\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "MXS/XP series; FAA TSO-certified; 1.5M+ mission hours; Bingen WA"}, {"component_id": "CM-04", "component": "ADS-B transponder", "category": "Communication", "platform": "P1/P2", "supplier_name": "Aerobits", "country": "Poland", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$150\u2013$600/unit", "moq": "5 units", "lead_time": "6\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "TT-SC1 ADS-B; SWaP optimized; EU-origin; growing UAV market share"}, {"component_id": "AV-01", "component": "Flight controller / autopilot unit", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Cubic Defense (custom MCU integration)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$500\u2013$2,000/unit", "moq": "5 units", "lead_time": "12\u201324 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Supplier-owned", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Custom FC for commercial BVLOS; integrators for Zipline-class systems"}, {"component_id": "AV-01", "component": "Flight controller / autopilot unit", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Auterion (Skynode)", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$800\u2013$2,500/unit", "moq": "5 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Enterprise autopilot platform; used in delivery drones; PX4-based"}, {"component_id": "AV-01", "component": "Flight controller / autopilot unit", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Holybro (Pixhawk 6X OEM)", "country": "China", "geo_risk": "High", "quality_rating": 4, "unit_price": "$200\u2013$500/unit", "moq": "5 units", "lead_time": "3\u20137 wks", "ndaa_ok": "No", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Pixhawk-standard FC; good quality; but China-sourced; NDAA risk"}, {"component_id": "AV-01", "component": "Flight controller / autopilot unit", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Embention Veronte", "country": "Spain", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$2,000\u2013$6,000/unit", "moq": "2 units", "lead_time": "12\u201320 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "DO-178C certifiable autopilot; used in commercial delivery UAVs; EU"}, {"component_id": "AV-01", "component": "Flight controller / autopilot unit", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Micropilot Inc.", "country": "Canada", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$3,000\u2013$8,000/unit", "moq": "2 units", "lead_time": "10\u201318 wks", "ndaa_ok": "Yes", "alt_suppliers": 5, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "MP2128LRC; hardened autopilot for commercial/defense BVLOS platforms"}, {"component_id": "AV-02", "component": "Inertial Measurement Unit (IMU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "InvenSense (TDK)", "country": "Japan", "geo_risk": "Medium", "quality_rating": 5, "unit_price": "$8\u2013$35/IC", "moq": "100 units", "lead_time": "12\u201324 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "ICM-42688 6-axis; most common UAV IMU; TDK-Japan fab"}, {"component_id": "AV-02", "component": "Inertial Measurement Unit (IMU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Bosch Sensortec", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$5\u2013$25/IC", "moq": "100 units", "lead_time": "10\u201320 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "BMI088/270; vibration-robust; UAV autopilot standard"}, {"component_id": "AV-02", "component": "Inertial Measurement Unit (IMU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "STMicroelectronics", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$4\u2013$20/IC", "moq": "100 units", "lead_time": "10\u201322 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "LSM6DSO/ISM330; widely used in Pixhawk-class FCs; fab Switzerland/Italy"}, {"component_id": "AV-02", "component": "Inertial Measurement Unit (IMU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Analog Devices (ADIS series)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/unit tactical grade", "moq": "5 units", "lead_time": "16\u201330 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 60", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "ADIS16505; tactical-grade IMU; used in commercial BVLOS and defense UAVs"}, {"component_id": "AV-06", "component": "Processor / microcontroller (MCU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Texas Instruments (Hercules)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$20\u2013$80/unit", "moq": "50 units", "lead_time": "16\u201340 wks (shortage risk)", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "TMS570 Hercules ASIL-D; confirmed in Zipline FC per EFC source; critical semiconductor"}, {"component_id": "AV-06", "component": "Processor / microcontroller (MCU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "Microchip Technology (Atmel heritage)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$10\u2013$50/unit", "moq": "50 units", "lead_time": "14\u201336 wks (shortage risk)", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "SAM E/V series; Atmel AT32 confirmed in Zipline; shortage-prone during 2021-23"}, {"component_id": "AV-06", "component": "Processor / microcontroller (MCU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "STMicroelectronics (STM32)", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$5\u2013$30/unit", "moq": "100 units", "lead_time": "12\u201330 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "STM32H7/F4; most common UAV FC MCU; fab EU/Singapore"}, {"component_id": "AV-06", "component": "Processor / microcontroller (MCU)", "category": "Avionics & Flight Control", "platform": "P1/P2", "supplier_name": "NXP Semiconductors", "country": "Netherlands", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$8\u2013$40/unit", "moq": "50 units", "lead_time": "14\u201332 wks", "ndaa_ok": "Yes", "alt_suppliers": 4, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "i.MX RT crossover; S32 series; EU-origin; fab in various geographies"}, {"component_id": "PL-01", "component": "Payload bay / cargo compartment", "category": "Payload & Delivery", "platform": "P1/P2", "supplier_name": "Pelican Products", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$30\u2013$120/unit", "moq": "50 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Custom-cut foam insert for medical payload; Torrance CA \u2192 SF same-day possible"}, {"component_id": "PL-01", "component": "Payload bay / cargo compartment", "category": "Payload & Delivery", "platform": "P1/P2", "supplier_name": "Cryopak (Phase change inserts)", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$8\u2013$40/insert", "moq": "100 units", "lead_time": "1\u20132 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "PCM cold chain inserts for vaccine/blood delivery; key Zipline cold chain enabler"}, {"component_id": "PL-01", "component": "Payload bay / cargo compartment", "category": "Payload & Delivery", "platform": "P1/P2", "supplier_name": "Sonoco ThermoSafe", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$15\u2013$60/unit", "moq": "50 units", "lead_time": "2\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Pharmaceutical-grade thermal packaging; used in blood logistics globally"}, {"component_id": "PL-02", "component": "Parachute release mechanism (P1)", "category": "Payload & Delivery", "platform": "P1", "supplier_name": "Fruity Chutes", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$80\u2013$400/assembly", "moq": "10 units", "lead_time": "1\u20133 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "UAV-grade parachutes + release hardware; Sacramento CA \u2192 SF ~1.5 hrs"}, {"component_id": "PL-02", "component": "Parachute release mechanism (P1)", "category": "Payload & Delivery", "platform": "P1", "supplier_name": "Butler Parachute Systems", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$200\u2013$800/assembly", "moq": "5 units", "lead_time": "4\u201310 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Defense-grade parachute systems; higher reliability tier"}, {"component_id": "PL-02", "component": "Parachute release mechanism (P1)", "category": "Payload & Delivery", "platform": "P1", "supplier_name": "Indemnis (Nexus parachute)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$500\u2013$2,000/system", "moq": "5 units", "lead_time": "6\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "FAA-accepted UAV ballistic parachute; Anchorage AK; used in drone delivery safety"}, {"component_id": "PL-03", "component": "Winch / tether system (P2)", "category": "Payload & Delivery", "platform": "P2", "supplier_name": "Maxon Motor AG", "country": "Switzerland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$400\u2013$1,500/motor+gearbox", "moq": "5 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Precision DC motors for winch actuation; aerospace-qualified; Swiss precision"}, {"component_id": "PL-03", "component": "Winch / tether system (P2)", "category": "Payload & Delivery", "platform": "P2", "supplier_name": "Faulhaber Group", "country": "Germany", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$300\u2013$1,200/unit", "moq": "5 units", "lead_time": "10\u201318 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Micro DC motors + gearheads; UAV payload winch; German precision"}, {"component_id": "PL-03", "component": "Winch / tether system (P2)", "category": "Payload & Delivery", "platform": "P2", "supplier_name": "Allied Motion (Allient)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$350\u2013$1,300/unit", "moq": "5 units", "lead_time": "10\u201320 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Precision brushless motors for UAV actuation; US-made; defense-grade"}, {"component_id": "SF-01", "component": "Emergency parachute system", "category": "Safety & Redundancy", "platform": "P1/P2", "supplier_name": "Indemnis", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$500\u2013$2,000/system", "moq": "5 units", "lead_time": "6\u201314 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Nexus ballistic parachute; FAA-accepted for BVLOS; Zipline-class drones"}, {"component_id": "SF-01", "component": "Emergency parachute system", "category": "Safety & Redundancy", "platform": "P1/P2", "supplier_name": "Fruity Chutes", "country": "USA", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$150\u2013$600/system", "moq": "10 units", "lead_time": "1\u20134 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 30", "certifications": "ISO 9001", "monthly_capacity": "5,000 units/month", "surge_capacity": "+40%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Moderate", "notes": "UAV recovery parachute systems; fast delivery; CA-based"}, {"component_id": "SF-01", "component": "Emergency parachute system", "category": "Safety & Redundancy", "platform": "P1/P2", "supplier_name": "Drone Rescue Systems", "country": "Austria", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$800\u2013$2,500/system", "moq": "2 units", "lead_time": "8\u201316 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "DRS-M600 parachute; used in commercial delivery drones; EU-certified"}, {"component_id": "GS-01", "component": "Pneumatic launch rail / catapult", "category": "Ground Support", "platform": "P1", "supplier_name": "Robonic Ltd", "country": "Finland", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$20,000\u2013$80,000/system", "moq": "1 unit", "lead_time": "12\u201324 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "Pneumatic UAV launcher systems; military & commercial BVLOS; Finland"}, {"component_id": "GS-01", "component": "Pneumatic launch rail / catapult", "category": "Ground Support", "platform": "P1", "supplier_name": "UAV Factory", "country": "Latvia", "geo_risk": "Low", "quality_rating": 4, "unit_price": "$15,000\u2013$60,000/system", "moq": "1 unit", "lead_time": "16\u201328 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, RoHS", "monthly_capacity": "8,000 units/month", "surge_capacity": "+10%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Strong", "notes": "Penguin C launcher; fixed-wing UAV catapult; EU-based"}, {"component_id": "GS-01", "component": "Pneumatic launch rail / catapult", "category": "Ground Support", "platform": "P1", "supplier_name": "JATO Dynamics (custom)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$25,000\u2013$100,000/system custom", "moq": "1 unit", "lead_time": "16\u201332 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Custom pneumatic/bungee launch systems for commercial UAV OEMs"}, {"component_id": "GS-03", "component": "Ground control server / software", "category": "Ground Support", "platform": "P1/P2", "supplier_name": "Dell Technologies (server hardware)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$3,000\u2013$15,000/server", "moq": "1 unit", "lead_time": "2\u20136 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "2% 10 Net 45", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "Yes", "tooling_ownership": "Customer-owned", "financial_stability": "Stable", "engineering_support": "Moderate", "notes": "Edge servers for distribution center GCS; redundant rack hardware"}, {"component_id": "GS-03", "component": "Ground control server / software", "category": "Ground Support", "platform": "P1/P2", "supplier_name": "Hewlett Packard Enterprise", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$4,000\u2013$20,000/server", "moq": "1 unit", "lead_time": "3\u20138 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 45", "certifications": "ISO 9001, AS9100", "monthly_capacity": "1,500 units/month", "surge_capacity": "+20%", "second_site": "Yes", "tooling_ownership": "Shared", "financial_stability": "Strong", "engineering_support": "Strong", "notes": "HPE ProLiant edge servers; ruggedized options for field deployment"}, {"component_id": "GS-03", "component": "Ground control server / software", "category": "Ground Support", "platform": "P1/P2", "supplier_name": "Cisco Systems (networking)", "country": "USA", "geo_risk": "Low", "quality_rating": 5, "unit_price": "$2,000\u2013$10,000/unit", "moq": "2 units", "lead_time": "4\u201312 wks", "ndaa_ok": "Yes", "alt_suppliers": 3, "payment_terms": "Net 60", "certifications": "ISO 9001, IATF 16949", "monthly_capacity": "3,000 units/month", "surge_capacity": "+30%", "second_site": "No", "tooling_ownership": "Supplier-owned", "financial_stability": "Moderate", "engineering_support": "Strong", "notes": "Network switches for GCS redundancy; US-origin critical infrastructure"}];
+
+const WEIGHT_META = [
+  ['cost','Cost Weight',20],
+  ['quality','Quality Weight',20],
+  ['lead','Lead Time Weight',15],
+  ['geo','Geo Risk Weight',10],
+  ['compliance','Compliance Weight',10],
+  ['capacity','Capacity Weight',10],
+  ['resilience','Resilience Weight',10],
+  ['engineering','Engineering Weight',5]
+];
+
+const DEFAULT_GLOBAL_WEIGHTS = Object.fromEntries(WEIGHT_META.map(([k,,v])=>[k,v]));
+const globalWeights = {...DEFAULT_GLOBAL_WEIGHTS};
+const DEFAULT_OVERRIDE_WEIGHTS = {...DEFAULT_GLOBAL_WEIGHTS};
+const overrideWeightsDraft = {...DEFAULT_OVERRIDE_WEIGHTS};
+const DEFAULT_SCORING_INPUTS = {costRatioHigh:'1.10',costRatioMedium:'1.35',costScoreHigh:'10',costScoreMedium:'7',costScoreLow:'4',costScoreVeryLow:'1',q5:'10',q4:'8',q3:'6',q2:'3',q1:'1',ltFast:'4',ltMedium:'8',ltRisk:'12',ltFastScore:'10',ltMediumScore:'7',ltLongScore:'4',ltVeryLongScore:'1',geoLow:'10',geoMedium:'6',geoHigh:'2',compFull:'10',compBase:'6',ndaaRequired:'1',capHigh:'10',capMedium:'7',capLow:'4',resSecondSite:'5',resHighSurge:'5',resMidSurge:'3',engStrong:'5',engModerate:'3',engBasic:'1',dualGap:'8'};
+const SCORING_SECTIONS = {cost:['costRatioHigh','costRatioMedium','costScoreHigh','costScoreMedium','costScoreLow','costScoreVeryLow'],quality:['q5','q4','q3','q2','q1'],lead:['ltFast','ltMedium','ltRisk','ltFastScore','ltMediumScore','ltLongScore','ltVeryLongScore'],geo:['geoLow','geoMedium','geoHigh'],compliance:['compFull','compBase','ndaaRequired'],capacity:['capHigh','capMedium','capLow'],resilience:['resSecondSite','resHighSurge','resMidSurge'],engineering:['engStrong','engModerate','engBasic','dualGap']};
+let overrideProfiles = [];
+let changeLog = [];
+let previousGlobalSnapshot = JSON.stringify(globalWeights);
+
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmt(n) { return Number.isFinite(n) ? (Math.round(n*10)/10).toFixed(1) : '—'; }
+function safeNum(v, fallback=0) {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+function parseRangeMid(text) {
+  const nums = String(text||'').match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
+  if(!nums || !nums.length) return null;
+  const values = nums.map(s=>parseFloat(s.replace(/,/g,''))).filter(Number.isFinite);
+  if(!values.length) return null;
+  return values.reduce((a,b)=>a+b,0)/values.length;
+}
+function parseLeadWeeks(text) { return parseRangeMid(text); }
+function parsePrice(text) { return parseRangeMid(text); }
+function parseCapacity(text) { return parseRangeMid(text); }
+function parseSurge(text) {
+  const m = String(text||'').match(/([+-]?\d+(?:\.\d+)?)\s*%/);
+  return m ? parseFloat(m[1]) : 0;
+}
+function hasCert(text, cert) { return String(text||'').toLowerCase().includes(cert.toLowerCase()); }
+
+function pillClass(v) {
+  const s = String(v||'').toLowerCase();
+  if(s.includes('preferred') || s==='low' || s.includes('acceptable')) return 'pill low';
+  if(s.includes('approved') || s.includes('backup') || s==='medium' || s.includes('dual')) return 'pill medium';
+  if(s.includes('risk') || s.includes('disqualified') || s==='high') return 'pill high';
+  return 'pill blue';
+}
+
+function getInputValue(id, fallback=0) {
+  const el = document.getElementById(id);
+  if(!el) return fallback;
+  return safeNum(el.value, fallback);
+}
+
+function getScoringConfig() {
+  return {
+    costRatioHigh: getInputValue('costRatioHigh',1.10),
+    costRatioMedium: getInputValue('costRatioMedium',1.35),
+    costScoreHigh: getInputValue('costScoreHigh',10),
+    costScoreMedium: getInputValue('costScoreMedium',7),
+    costScoreLow: getInputValue('costScoreLow',4),
+    costScoreVeryLow: getInputValue('costScoreVeryLow',1),
+    q5: getInputValue('q5',10), q4: getInputValue('q4',8), q3: getInputValue('q3',6), q2: getInputValue('q2',3), q1: getInputValue('q1',1),
+    ltFast: getInputValue('ltFast',4), ltMedium: getInputValue('ltMedium',8), ltRisk: getInputValue('ltRisk',12),
+    ltFastScore: getInputValue('ltFastScore',10), ltMediumScore: getInputValue('ltMediumScore',7), ltLongScore: getInputValue('ltLongScore',4), ltVeryLongScore: getInputValue('ltVeryLongScore',1),
+    geoLow: getInputValue('geoLow',10), geoMedium: getInputValue('geoMedium',6), geoHigh: getInputValue('geoHigh',2),
+    compFull: getInputValue('compFull',10), compBase: getInputValue('compBase',6),
+    ndaaRequired: document.getElementById('ndaaRequired').value,
+    capHigh: getInputValue('capHigh',10), capMedium: getInputValue('capMedium',7), capLow: getInputValue('capLow',4),
+    resSecondSite: getInputValue('resSecondSite',5), resHighSurge: getInputValue('resHighSurge',5), resMidSurge: getInputValue('resMidSurge',3),
+    engStrong: getInputValue('engStrong',5), engModerate: getInputValue('engModerate',3), engBasic: getInputValue('engBasic',1),
+    dualGap: getInputValue('dualGap',8)
+  };
+}
+
+function addLog(message) {
+  const stamp = new Date().toLocaleString();
+  changeLog.unshift({stamp, message});
+  changeLog = changeLog.slice(0, 40);
+  renderChangeLog();
+}
+
+function renderChangeLog() {
+  const box = document.getElementById('changeLog');
+  if(!changeLog.length) {
+    box.innerHTML = '<div class="change-log-item">No changes recorded yet. Start adjusting weights or save an override profile.</div>';
+    return;
+  }
+  box.innerHTML = changeLog.map(item => `<div class="change-log-item"><strong>${escapeHtml(item.stamp)}</strong><br>${escapeHtml(item.message)}</div>`).join('');
+}
+
+function getProfileForRow(row) {
+  const componentProfile = overrideProfiles.find(p => p.scopeType === 'component' && p.target === row.component);
+  if(componentProfile) return componentProfile;
+  const categoryProfile = overrideProfiles.find(p => p.scopeType === 'category' && p.target === row.category);
+  if(categoryProfile) return categoryProfile;
+  return {name:'Global Default', scopeType:'global', target:'All', weights: {...globalWeights} };
+}
+
+function scaleWeights(weights) {
+  const total = Object.values(weights).reduce((a,b)=>a + safeNum(b,0), 0) || 1;
+  const factor = 100 / total;
+  return Object.fromEntries(Object.entries(weights).map(([k,v])=>[k, safeNum(v,0) * factor]));
+}
+
+function compute() {
+  const cfg = getScoringConfig();
+  const byComponent = {};
+  RAW_ROWS.forEach(r => {
+    const price = parsePrice(r.unit_price);
+    const lead = parseLeadWeeks(r.lead_time);
+    const capacity = parseCapacity(r.monthly_capacity);
+    const surge = parseSurge(r.surge_capacity);
+    if(!byComponent[r.component]) byComponent[r.component] = [];
+    byComponent[r.component].push({...r, price, lead, capacity, surge});
+  });
+
+  const results = [];
+  const summaries = [];
+
+  Object.entries(byComponent).forEach(([component, rows]) => {
+    const compliantRows = rows.filter(r => cfg.ndaaRequired === 'no' || String(r.ndaa_ok).toLowerCase() === 'yes');
+    const priceBaseRows = compliantRows.length ? compliantRows : rows;
+    const minPrice = Math.min(...priceBaseRows.map(r => r.price || Infinity).filter(Number.isFinite));
+    const maxCapacity = Math.max(...rows.map(r => r.capacity || 0));
+    const category = rows[0]?.category || '';
+
+    rows.forEach(r => {
+      const profile = getProfileForRow(r);
+      const scaled = scaleWeights(profile.weights);
+      const ratio = (Number.isFinite(r.price) && Number.isFinite(minPrice) && minPrice > 0) ? r.price / minPrice : 999;
+      let costRaw = cfg.costScoreVeryLow;
+      if(ratio <= cfg.costRatioHigh) costRaw = cfg.costScoreHigh;
+      else if(ratio <= cfg.costRatioMedium) costRaw = cfg.costScoreMedium;
+      else if(ratio <= cfg.costRatioMedium * 1.25) costRaw = cfg.costScoreLow;
+
+      const qMap = {1:cfg.q1,2:cfg.q2,3:cfg.q3,4:cfg.q4,5:cfg.q5};
+      const qualityRaw = qMap[Math.round(safeNum(r.quality_rating,0))] || cfg.q1;
+
+      let leadRaw = cfg.ltVeryLongScore;
+      if((r.lead || 999) <= cfg.ltFast) leadRaw = cfg.ltFastScore;
+      else if((r.lead || 999) <= cfg.ltMedium) leadRaw = cfg.ltMediumScore;
+      else if((r.lead || 999) <= cfg.ltRisk) leadRaw = cfg.ltLongScore;
+
+      const geoRaw = r.geo_risk === 'Low' ? cfg.geoLow : r.geo_risk === 'Medium' ? cfg.geoMedium : cfg.geoHigh;
+
+      let complianceRaw = cfg.compBase;
+      if(hasCert(r.certifications,'AS9100') || hasCert(r.certifications,'IATF 16949') || hasCert(r.certifications,'IATF16949')) complianceRaw = cfg.compFull;
+      if(cfg.ndaaRequired === 'yes' && String(r.ndaa_ok).toLowerCase() !== 'yes') complianceRaw = 0;
+
+      let capRaw = cfg.capLow;
+      const capRatio = maxCapacity > 0 ? (safeNum(r.capacity,0) / maxCapacity) : 0;
+      if(capRatio >= 0.85) capRaw = cfg.capHigh;
+      else if(capRatio >= 0.55) capRaw = cfg.capMedium;
+
+      let resilienceRaw = 0;
+      if(String(r.second_site).toLowerCase().includes('yes')) resilienceRaw += cfg.resSecondSite;
+      if(r.surge >= 30) resilienceRaw += cfg.resHighSurge;
+      else if(r.surge >= 15) resilienceRaw += cfg.resMidSurge;
+      resilienceRaw = Math.min(10, resilienceRaw);
+
+      const engRaw = String(r.engineering_support).toLowerCase().includes('strong') ? cfg.engStrong :
+                     String(r.engineering_support).toLowerCase().includes('moderate') ? cfg.engModerate : cfg.engBasic;
+
+      const rawMax = {cost:10, quality:10, lead:10, geo:10, compliance:10, capacity:10, resilience:10, engineering:5};
+      const breakdown = {
+        scoreCost: costRaw / rawMax.cost * scaled.cost,
+        scoreQuality: qualityRaw / rawMax.quality * scaled.quality,
+        scoreLead: leadRaw / rawMax.lead * scaled.lead,
+        scoreGeo: geoRaw / rawMax.geo * scaled.geo,
+        scoreCompliance: complianceRaw / rawMax.compliance * scaled.compliance,
+        scoreCapacity: capRaw / rawMax.capacity * scaled.capacity,
+        scoreResilience: resilienceRaw / rawMax.resilience * scaled.resilience,
+        scoreEng: engRaw / rawMax.engineering * scaled.engineering
+      };
+      let totalScore = Object.values(breakdown).reduce((a,b)=>a+b,0);
+      let status = totalScore >= 85 ? 'Preferred Supplier' : totalScore >= 70 ? 'Approved Supplier' : totalScore >= 55 ? 'Backup Supplier' : totalScore >= 40 ? 'High-Risk Supplier' : 'Disqualified';
+      if(cfg.ndaaRequired === 'yes' && String(r.ndaa_ok).toLowerCase() !== 'yes') {
+        status = 'Disqualified';
+        totalScore = Math.min(totalScore, 39.9);
+      }
+      const reasons = [];
+      if(costRaw >= cfg.costScoreMedium) reasons.push('competitive cost');
+      if(qualityRaw >= cfg.q4) reasons.push('strong quality');
+      if(leadRaw >= cfg.ltMediumScore) reasons.push('good lead time');
+      if(geoRaw >= cfg.geoMedium) reasons.push('manageable geo exposure');
+      if(complianceRaw >= cfg.compFull) reasons.push('strong certification profile');
+      if(resilienceRaw >= cfg.resSecondSite + cfg.resMidSurge) reasons.push('better resilience');
+      if(engRaw >= cfg.engModerate) reasons.push('good engineering support');
+
+      results.push({
+        ...r, category, totalScore, status, breakdown,
+        reasonText: reasons.join('; ') || 'balanced profile',
+        weightProfile: profile.name,
+        weightScope: profile.scopeType,
+        weightTarget: profile.target
+      });
+    });
+
+    const componentRows = results.filter(r => r.component === component).sort((a,b)=>b.totalScore - a.totalScore);
+    const primary = componentRows[0];
+    const backup = componentRows[1] || null;
+    const warnings = [];
+    const distinctCountries = [...new Set(componentRows.filter(r => r.status !== 'Disqualified').map(r=>r.country))];
+    if(componentRows.filter(r => r.status !== 'Disqualified').length <= 1) warnings.push('single compliant source');
+    if(distinctCountries.length === 1 && distinctCountries.length > 0) warnings.push('country concentration');
+    if(primary && (primary.lead || 0) > cfg.ltRisk) warnings.push('lead-time risk');
+    if(primary && String(primary.ndaa_ok).toLowerCase() !== 'yes' && cfg.ndaaRequired === 'yes') warnings.push('compliance risk');
+
+    let dualSource = false;
+    if(primary && backup) {
+      const gap = primary.totalScore - backup.totalScore;
+      dualSource = gap <= cfg.dualGap || warnings.includes('country concentration') || warnings.includes('lead-time risk') || (safeNum(primary.breakdown.scoreResilience,0) < scaledThreshold(primary, 'resilience', 5));
+    }
+    const why = [];
+    if(primary) {
+      if(primary.breakdown.scoreQuality >= primary.breakdown.scoreCost) why.push('quality and technical confidence led the score');
+      if(primary.breakdown.scoreResilience > 0) why.push('resilience profile supports continuity');
+      if(primary.breakdown.scoreLead >= 8) why.push('lead time supports program responsiveness');
+      if(primary.breakdown.scoreCompliance >= 8) why.push('compliance posture is strong');
+    }
+    const altWhy = [];
+    if(backup) {
+      if(backup.country !== primary.country) altWhy.push('adds geographic diversification');
+      if(backup.breakdown.scoreCost > primary.breakdown.scoreCost) altWhy.push('offers cost leverage');
+      if(backup.breakdown.scoreResilience >= primary.breakdown.scoreResilience) altWhy.push('supports continuity planning');
+      if(!altWhy.length) altWhy.push('provides secondary coverage');
+    }
+    summaries.push({
+      component, category, primary, backup, dualSource, warnings, why, altWhy,
+      recommendation: dualSource ? 'Dual source recommended' : 'Single source acceptable'
+    });
+  });
+
+  summaries.sort((a,b)=>a.component.localeCompare(b.component));
+  results.sort((a,b)=>a.component.localeCompare(b.component) || b.totalScore - a.totalScore);
+  return {results, summaries};
+}
+
+function scaledThreshold(row, key, rawBase) {
+  const profile = getProfileForRow(row);
+  const scaled = scaleWeights(profile.weights);
+  const maxMap = {resilience:10};
+  return (rawBase / maxMap[key]) * scaled[key];
+}
+
+function renderSummary(summaries) {
+  const search = document.getElementById('summarySearch').value.toLowerCase();
+  const comp = document.getElementById('summaryComponentFilter').value;
+  const cat = document.getElementById('summaryCategoryFilter').value;
+  const reco = document.getElementById('summaryRecommendationFilter').value;
+  const filtered = summaries.filter(s =>
+    (!search || [s.component, s.category, s.primary?.supplier_name || '', s.backup?.supplier_name || '', s.primary?.country || ''].join(' ').toLowerCase().includes(search)) &&
+    (!comp || s.component === comp) &&
+    (!cat || s.category === cat) &&
+    (!reco || (reco === 'Dual' ? s.dualSource : !s.dualSource))
+  );
+  document.getElementById('summaryBody').innerHTML = filtered.map(s => `
+    <tr>
+      <td>${escapeHtml(s.component)}</td>
+      <td>${escapeHtml(s.category)}</td>
+      <td>${escapeHtml(s.primary?.supplier_name || '—')}</td>
+      <td><strong>${s.primary ? fmt(s.primary.totalScore) : '—'}</strong></td>
+      <td>${escapeHtml((s.why.length ? s.why : ['highest weighted score']).join('; '))}</td>
+      <td>${escapeHtml(s.backup?.supplier_name || 'No strong alternative identified')}</td>
+      <td>${s.backup ? fmt(s.backup.totalScore) : '—'}</td>
+      <td><span class="${s.dualSource ? 'pill medium' : 'pill low'}">${escapeHtml(s.recommendation)}</span></td>
+      <td>${s.warnings.length ? s.warnings.map(w=>`<span class="pill high">${escapeHtml(w)}</span>`).join(' ') : '<span class="pill low">No major warning</span>'}</td>
+      <td>${escapeHtml(s.primary?.weightProfile || 'Global Default')}</td>
+    </tr>
+  `).join('');
+}
+
+function renderScorecard(results) {
+  const search = document.getElementById('searchScorecard').value.toLowerCase();
+  const comp = document.getElementById('scorecardComponentFilter').value;
+  const cat = document.getElementById('scorecardCategoryFilter').value;
+  const stat = document.getElementById('scorecardStatusFilter').value;
+  const filtered = results.filter(r =>
+    (!search || [r.component, r.supplier_name, r.country].join(' ').toLowerCase().includes(search)) &&
+    (!comp || r.component === comp) &&
+    (!cat || r.category === cat) &&
+    (!stat || r.status === stat)
+  );
+  document.getElementById('scorecardBody').innerHTML = filtered.map(r => `
+    <tr>
+      <td>${escapeHtml(r.component)}</td>
+      <td>${escapeHtml(r.category)}</td>
+      <td>${escapeHtml(r.supplier_name)}</td>
+      <td>${escapeHtml(r.country)}</td>
+      <td><strong>${fmt(r.totalScore)}</strong></td>
+      <td><span class="${pillClass(r.status)}">${escapeHtml(r.status)}</span></td>
+      <td>${escapeHtml(r.weightProfile)}</td>
+      <td>${fmt(r.breakdown.scoreCost)}</td>
+      <td>${fmt(r.breakdown.scoreQuality)}</td>
+      <td>${fmt(r.breakdown.scoreLead)}</td>
+      <td>${fmt(r.breakdown.scoreGeo)}</td>
+      <td>${fmt(r.breakdown.scoreCompliance)}</td>
+      <td>${fmt(r.breakdown.scoreCapacity)}</td>
+      <td>${fmt(r.breakdown.scoreResilience)}</td>
+      <td>${fmt(r.breakdown.scoreEng)}</td>
+      <td class="comments-cell">${escapeHtml(r.reasonText)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderRaw() {
+  const search = document.getElementById('searchRaw').value.toLowerCase();
+  const cat = document.getElementById('rawCategoryFilter').value;
+  const geo = document.getElementById('rawGeoFilter').value;
+  const ndaa = document.getElementById('rawNdaaFilter').value;
+  const filtered = RAW_ROWS.filter(r =>
+    (!search || [r.component, r.supplier_name, r.country].join(' ').toLowerCase().includes(search)) &&
+    (!cat || r.category === cat) &&
+    (!geo || r.geo_risk === geo) &&
+    (!ndaa || r.ndaa_ok === ndaa)
+  );
+  document.getElementById('rawBody').innerHTML = filtered.map(r => `
+    <tr>
+      <td>${escapeHtml(r.component_id)}</td>
+      <td>${escapeHtml(r.component)}</td>
+      <td>${escapeHtml(r.category)}</td>
+      <td>${escapeHtml(r.supplier_name)}</td>
+      <td>${escapeHtml(r.country)}</td>
+      <td><span class="${pillClass(r.geo_risk)}">${escapeHtml(r.geo_risk)}</span></td>
+      <td>${escapeHtml(r.quality_rating)}</td>
+      <td>${escapeHtml(r.unit_price)}</td>
+      <td>${escapeHtml(r.lead_time)}</td>
+      <td>${escapeHtml(r.moq)}</td>
+      <td>${escapeHtml(r.ndaa_ok)}</td>
+      <td>${escapeHtml(r.certifications)}</td>
+      <td>${escapeHtml(r.monthly_capacity)}</td>
+      <td>${escapeHtml(r.surge_capacity)}</td>
+      <td>${escapeHtml(r.second_site)}</td>
+      <td>${escapeHtml(r.tooling_ownership)}</td>
+      <td>${escapeHtml(r.financial_stability)}</td>
+      <td>${escapeHtml(r.engineering_support)}</td>
+      <td>${escapeHtml(r.notes)}</td>
+    </tr>
+  `).join('');
+}
+
+function setInputValue(id, value) {
+  const el = document.getElementById(id);
+  if(el) el.value = value;
+}
+
+function annotateDefaultHints() {
+  Object.entries(DEFAULT_SCORING_INPUTS).forEach(([id, value]) => {
+    const field = document.getElementById(id)?.closest('.field');
+    const label = field?.querySelector('label');
+    if(label && !label.dataset.defaultAnnotated) {
+      label.insertAdjacentHTML('beforeend', ` <span class="default-hint">(default: ${escapeHtml(value)})</span>`);
+      label.dataset.defaultAnnotated = '1';
+    }
+  });
+}
+
+function syncOverrideDraftToSelection() {
+  const type = document.getElementById('overrideScopeType').value;
+  const target = document.getElementById('overrideTarget').value;
+  const existing = overrideProfiles.find(p => p.scopeType === type && p.target === target);
+  const source = existing ? existing.weights : DEFAULT_OVERRIDE_WEIGHTS;
+  Object.keys(overrideWeightsDraft).forEach(k => { overrideWeightsDraft[k] = source[k]; });
+  document.getElementById('overrideName').value = existing ? existing.name : '';
+  renderOverrideWeightCards();
+}
+
+function resetGlobalWeights() {
+  Object.keys(DEFAULT_GLOBAL_WEIGHTS).forEach(k => { globalWeights[k] = DEFAULT_GLOBAL_WEIGHTS[k]; });
+  previousGlobalSnapshot = JSON.stringify(globalWeights);
+  addLog('Reset global weights to default values');
+  renderGlobalWeightCards();
+  render();
+}
+
+function resetOverrideDraft() {
+  syncOverrideDraftToSelection();
+  addLog('Reset current override editor to the default or saved profile values');
+  render();
+}
+
+function resetScoringSection(section) {
+  (SCORING_SECTIONS[section] || []).forEach(id => setInputValue(id, DEFAULT_SCORING_INPUTS[id]));
+  addLog(`Reset ${section} scoring controls to default values`);
+  render();
+}
+
+function renderOverrideTable() {
+  const body = document.getElementById('overrideTableBody');
+  if(!overrideProfiles.length) {
+    body.innerHTML = '<tr><td colspan="5" class="small">No override profiles saved yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = overrideProfiles.map((p, idx) => `
+    <tr>
+      <td>${escapeHtml(p.name)}</td>
+      <td>${escapeHtml(p.scopeType)}</td>
+      <td>${escapeHtml(p.target)}</td>
+      <td>${escapeHtml(WEIGHT_META.map(([k,label])=>`${label.replace(' Weight','')}: ${p.weights[k]}`).join(' | '))}</td>
+      <td><button class="btn" onclick="removeOverride(${idx})">Remove</button></td>
+    </tr>
+  `).join('');
+}
+
+function removeOverride(index) {
+  const removed = overrideProfiles[index];
+  overrideProfiles.splice(index, 1);
+  addLog(`Removed override profile "${removed.name}" for ${removed.scopeType} "${removed.target}"`);
+  syncOverrideDraftToSelection();
+  render();
+}
+
+function renderGlobalWeightCards() {
+  const grid = document.getElementById('globalWeightGrid');
+  grid.innerHTML = WEIGHT_META.map(([key, label]) => `
+    <div class="slider-card">
+      <div class="slider-head">
+        <div class="slider-title">${escapeHtml(label)} <span class="default-hint">(default: ${DEFAULT_GLOBAL_WEIGHTS[key]})</span></div>
+        <div class="slider-value" id="display-global-${key}">${globalWeights[key]}</div>
+      </div>
+      <input type="range" min="0" max="40" step="1" value="${globalWeights[key]}" id="global-${key}">
+    </div>
+  `).join('');
+  WEIGHT_META.forEach(([key,label]) => {
+    const el = document.getElementById(`global-${key}`);
+    el.addEventListener('input', () => {
+      globalWeights[key] = safeNum(el.value,0);
+      document.getElementById(`display-global-${key}`).textContent = globalWeights[key];
+      const current = JSON.stringify(globalWeights);
+      if(current !== previousGlobalSnapshot) {
+        addLog(`Updated global ${label.toLowerCase()} to ${globalWeights[key]}`);
+        previousGlobalSnapshot = current;
+      }
+      render();
+    });
+  });
+  updateGlobalWeightNote();
+}
+
+function renderOverrideWeightCards() {
+  const grid = document.getElementById('overrideWeightGrid');
+  grid.innerHTML = WEIGHT_META.map(([key, label]) => `
+    <div class="slider-card">
+      <div class="slider-head">
+        <div class="slider-title">${escapeHtml(label)} <span class="default-hint">(default: ${DEFAULT_OVERRIDE_WEIGHTS[key]})</span></div>
+        <div class="slider-value" id="display-override-${key}">${overrideWeightsDraft[key]}</div>
+      </div>
+      <input type="range" min="0" max="40" step="1" value="${overrideWeightsDraft[key]}" id="override-${key}">
+    </div>
+  `).join('');
+  WEIGHT_META.forEach(([key]) => {
+    const el = document.getElementById(`override-${key}`);
+    el.addEventListener('input', () => {
+      overrideWeightsDraft[key] = safeNum(el.value,0);
+      document.getElementById(`display-override-${key}`).textContent = overrideWeightsDraft[key];
+    });
+  });
+}
+
+function updateGlobalWeightNote() {
+  const total = Object.values(globalWeights).reduce((a,b)=>a+b,0);
+  document.getElementById('globalWeightNote').textContent = `Active total weight: ${total}. Scores are automatically normalized back to a 100-point scale.`;
+}
+
+function refreshOverrideTargets() {
+  const type = document.getElementById('overrideScopeType').value;
+  const current = document.getElementById('overrideTarget').value;
+  const values = [...new Set(RAW_ROWS.map(r => type === 'category' ? r.category : r.component))].sort();
+  document.getElementById('overrideTarget').innerHTML = values.map(v => `<option ${v===current?'selected':''}>${escapeHtml(v)}</option>`).join('');
+  syncOverrideDraftToSelection();
+}
+
+function saveOverride() {
+  const type = document.getElementById('overrideScopeType').value;
+  const target = document.getElementById('overrideTarget').value;
+  const name = document.getElementById('overrideName').value.trim() || `${type}: ${target}`;
+  const existingIdx = overrideProfiles.findIndex(p => p.scopeType === type && p.target === target);
+  const profile = { name, scopeType:type, target, weights: {...overrideWeightsDraft} };
+  if(existingIdx >= 0) {
+    overrideProfiles[existingIdx] = profile;
+    addLog(`Updated override profile "${name}" for ${type} "${target}"`);
+  } else {
+    overrideProfiles.push(profile);
+    addLog(`Saved override profile "${name}" for ${type} "${target}"`);
+  }
+  syncOverrideDraftToSelection();
+  render();
+}
+
+function buildFilters() {
+  const comps = [...new Set(RAW_ROWS.map(r=>r.component))].sort();
+  const cats = [...new Set(RAW_ROWS.map(r=>r.category))].sort();
+  const statuses = ['Preferred Supplier','Approved Supplier','Backup Supplier','High-Risk Supplier','Disqualified'];
+  const options = (arr, first) => first + arr.map(v => `<option>${escapeHtml(v)}</option>`).join('');
+  document.getElementById('summaryComponentFilter').innerHTML = options(comps, '<option value="">All components</option>');
+  document.getElementById('summaryCategoryFilter').innerHTML = options(cats, '<option value="">All categories</option>');
+  document.getElementById('scorecardComponentFilter').innerHTML = options(comps, '<option value="">All components</option>');
+  document.getElementById('scorecardCategoryFilter').innerHTML = options(cats, '<option value="">All categories</option>');
+  document.getElementById('scorecardStatusFilter').innerHTML = options(statuses, '<option value="">All statuses</option>');
+  document.getElementById('rawCategoryFilter').innerHTML = options(cats, '<option value="">All categories</option>');
+}
+
+function buildGlossary() {
+  const items = [
+    ['Cost Competitiveness','Measures supplier price position versus the lowest comparable option for the same component. It matters because procurement needs commercial competitiveness without creating avoidable continuity risk.'],
+    ['Quality Rating','Represents expected manufacturing consistency, reliability, and field performance. It matters because poor quality increases scrap, rework, yield loss, and customer exposure.'],
+    ['Lead Time','Measures supplier responsiveness and schedule risk. It matters because long lead times reduce flexibility during ramp, expedite cycles, and demand shifts.'],
+    ['Geopolitical Risk','Reflects exposure to tariffs, export controls, regional instability, and sensitive-country concentration. It matters because modern sourcing decisions must balance cost with policy and continuity risk.'],
+    ['Compliance Score','Captures whether the supplier meets formal sourcing gates such as NDAA and relevant quality certifications. It matters because some suppliers are not awardable even if they are cheap and technically strong.'],
+    ['Capacity Readiness','Measures whether the supplier can support current and future production needs. It matters because high-scoring suppliers still fail in practice if they cannot sustain ramp volume.'],
+    ['Supply Chain Resilience','Combines second-site availability and surge flexibility. It matters because resilient suppliers recover faster from disruption and reduce single-point-of-failure exposure.'],
+    ['Engineering Support','Measures how well a supplier can support DFM, validation, issue resolution, and design iteration. It matters because advanced manufacturing programs often need close technical collaboration.'],
+    ['Preferred Supplier','Top current award candidate after score, risk, and compliance logic are applied. This is usually the strongest primary source for the component.'],
+    ['Approved Supplier','A viable production supplier that performs well but is not the strongest primary award recommendation under the active model.'],
+    ['Backup Supplier','An acceptable secondary supplier that helps continuity planning, negotiation leverage, or regional diversification.'],
+    ['High-Risk Supplier','A supplier with meaningful concerns such as long lead time, weak resilience, poor economics, or elevated geopolitical exposure.'],
+    ['Disqualified Supplier','A supplier that fails a hard gate, usually NDAA or an unacceptable overall profile. This category separates mandatory approval logic from commercial preference logic.'],
+    ['Dual Source Recommendation','Used when the top suppliers are close in score or when risk concentration is high. It matters because dual sourcing improves continuity, negotiation leverage, and launch resilience.'],
+    ['Single Source Recommendation','Used when one supplier clearly leads and the risk profile remains acceptable. It matters because single sourcing can simplify management and improve scale economics when risk is controlled.']
+  ];
+  document.getElementById('glossaryGrid').innerHTML = items.map(([title,desc]) => `
+    <div class="glossary-card">
+      <div class="badge">Why it matters</div>
+      <h4>${escapeHtml(title)}</h4>
+      <p>${escapeHtml(desc)}</p>
+    </div>
+  `).join('');
+}
+
+function bindInputs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  }));
+
+  const helpOverlay = document.getElementById('helpOverlay');
+  document.getElementById('openHowToUseBtn').addEventListener('click', () => {
+    helpOverlay.classList.add('open');
+    helpOverlay.setAttribute('aria-hidden', 'false');
+  });
+  document.getElementById('closeHowToUseBtn').addEventListener('click', () => {
+    helpOverlay.classList.remove('open');
+    helpOverlay.setAttribute('aria-hidden', 'true');
+  });
+  helpOverlay.addEventListener('click', (e) => {
+    if (e.target === helpOverlay) {
+      helpOverlay.classList.remove('open');
+      helpOverlay.setAttribute('aria-hidden', 'true');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      helpOverlay.classList.remove('open');
+      helpOverlay.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  document.getElementById('overrideScopeType').addEventListener('change', refreshOverrideTargets);
+  document.getElementById('overrideTarget').addEventListener('change', syncOverrideDraftToSelection);
+  document.getElementById('saveOverrideBtn').addEventListener('click', saveOverride);
+  document.getElementById('resetGlobalWeights').addEventListener('click', resetGlobalWeights);
+  document.getElementById('resetOverrideDraft').addEventListener('click', resetOverrideDraft);
+  document.querySelectorAll('.reset-section').forEach(btn => btn.addEventListener('click', () => resetScoringSection(btn.dataset.resetSection)));
+
+  ['summarySearch','summaryComponentFilter','summaryCategoryFilter','summaryRecommendationFilter',
+   'searchScorecard','scorecardComponentFilter','scorecardCategoryFilter','scorecardStatusFilter',
+   'searchRaw','rawCategoryFilter','rawGeoFilter','rawNdaaFilter',
+   'costRatioHigh','costRatioMedium','costScoreHigh','costScoreMedium','costScoreLow','costScoreVeryLow',
+   'q5','q4','q3','q2','q1','ltFast','ltMedium','ltRisk','ltFastScore','ltMediumScore','ltLongScore','ltVeryLongScore',
+   'geoLow','geoMedium','geoHigh','compFull','compBase','ndaaRequired','capHigh','capMedium','capLow',
+   'resSecondSite','resHighSurge','resMidSurge','engStrong','engModerate','engBasic','dualGap'
+  ].forEach(id => document.getElementById(id).addEventListener('input', () => {
+    addLog(`Updated scoring control "${id}"`);
+    render();
+  }));
+}
+
+function render() {
+  updateGlobalWeightNote();
+  renderOverrideTable();
+  const {results, summaries} = compute();
+  renderSummary(summaries);
+  renderScorecard(results);
+  renderRaw();
+}
+
+buildFilters();
+buildGlossary();
+annotateDefaultHints();
+renderGlobalWeightCards();
+renderOverrideWeightCards();
+refreshOverrideTargets();
+bindInputs();
+renderChangeLog();
+render();
+
+const RFQ_SECTIONS = [
+  {
+    id:"universal",
+    icon:"📋",
+    color:"#534AB7",
+    bg:"#EEEDFE",
+    title:"Section A — Universal Questions",
+    sub:"Required for ALL suppliers regardless of component or country",
+    groups:[
+      {
+        cat:"A1 · Company Profile & Ownership",
+        dot:"#534AB7",
+        qs:[
+          {n:"A1.01",text:"What is the full legal name, registration number, and registered address of your company?",tags:["Required","Legal verification"]},
+          {n:"A1.02",text:"Who are the ultimate beneficial owners (UBO) holding >10% equity? Please provide names, nationalities, and ownership percentages.",tags:["Required","NDAA due diligence"]},
+          {n:"A1.03",text:"Is your company publicly listed? If yes, on which exchange and under what ticker?",tags:["Required","Financial transparency"]},
+          {n:"A1.04",text:"Is any portion of your company owned, controlled, or influenced by a foreign government entity or state-owned enterprise? If yes, please detail.",tags:["Required","Geo-political risk"]},
+          {n:"A1.05",text:"Has your company, or any parent/subsidiary, ever appeared on any US Entity List, Denied Persons List, OFAC SDN List, or DoD Section 1260H list? If yes, please explain.",tags:["Required","Compliance critical"]},
+          {n:"A1.06",text:"Provide your DUNS number, SAM.gov registration (if applicable), and CAGE code (if applicable).",tags:["Preferred","US procurement alignment"]},
+          {n:"A1.07",text:"How many years has your company been in operation, and when did you begin supplying UAV/drone components specifically?",tags:["Required","Track record"]},
+        ]
+      },
+      {
+        cat:"A2 · Financial Stability",
+        dot:"#0F6E56",
+        qs:[
+          {n:"A2.01",text:"Please provide your last 3 years of audited financial statements (income statement, balance sheet, cash flow). If not publicly available, please attach.",tags:["Required","Financial health"]},
+          {n:"A2.02",text:"What is your current annual revenue (USD equivalent)? What percentage is derived from UAV/drone customers?",tags:["Required","Business exposure"]},
+          {n:"A2.03",text:"What is your current credit rating (S&P, Moody's, or local equivalent)? If unrated, provide your bank's reference contact.",tags:["Preferred","Credit risk"]},
+          {n:"A2.04",text:"Have you filed for bankruptcy, receivership, or any form of creditor protection in the past 5 years? If yes, describe the resolution.",tags:["Required","Solvency risk"]},
+          {n:"A2.05",text:"What are your payment terms? Do you offer Net 30/60/90? Are early payment discounts available for volume contracts?",tags:["Required","Commercial terms"]},
+        ]
+      },
+      {
+        cat:"A3 · Manufacturing & Capacity",
+        dot:"#185FA5",
+        qs:[
+          {n:"A3.01",text:"Where are your manufacturing facilities located (city, country)? Are all facilities company-owned, or do you use contract manufacturers / subcontractors?",tags:["Required","Geo concentration"]},
+          {n:"A3.02",text:"What is your current monthly production capacity for this component? What is your maximum surge capacity (e.g., 3-month ramp)?",tags:["Required","Capacity responsiveness"]},
+          {n:"A3.03",text:"What percentage of your current capacity is already committed to other customers?",tags:["Required","Availability risk"]},
+          {n:"A3.04",text:"Do you operate a second manufacturing site for business continuity? If yes, where, and what % of capacity does it represent?",tags:["Required","Resilience scoring"]},
+          {n:"A3.05",text:"What is your standard lead time from purchase order to delivery at San Francisco, CA (FOB destination)? What is your lead time under high-demand / surge conditions?",tags:["Required","Lead-time data"]},
+          {n:"A3.06",text:"What are your minimum order quantities (MOQ) at standard pricing? At volume pricing thresholds?",tags:["Required","Pricing model"]},
+          {n:"A3.07",text:"Can you hold safety stock on Zipline's behalf? What are your bonded warehouse or VMI (Vendor Managed Inventory) capabilities?",tags:["Preferred","Safety stock planning"]},
+          {n:"A3.08",text:"What ERP/MRP system do you use? Can you provide EDI, API, or real-time inventory visibility to your customers?",tags:["Preferred","Supply chain visibility"]},
+        ]
+      },
+      {
+        cat:"A4 · Quality Management",
+        dot:"#993C1D",
+        qs:[
+          {n:"A4.01",text:"What quality certifications does your facility hold? (ISO 9001, AS9100D, IATF 16949, ISO 14001, etc.) Please attach current certificates with expiry dates.",tags:["Required","Quality verification"]},
+          {n:"A4.02",text:"What is your defective parts per million (DPPM) rate for the past 12 months? Please provide data by product line.",tags:["Required","Quality metric"]},
+          {n:"A4.03",text:"Describe your incoming material inspection (IQC), in-process quality control (IPQC), and outgoing quality assurance (OQA) processes.",tags:["Required","Quality process"]},
+          {n:"A4.04",text:"Do you maintain full batch traceability from raw material to finished good? What is the minimum traceability unit (lot, serial number)?",tags:["Required","Traceability"]},
+          {n:"A4.05",text:"What is your process for handling customer quality escapes and field returns? What is your average corrective action response time (8D/CAPA)?",tags:["Required","Quality responsiveness"]},
+          {n:"A4.06",text:"Have you had any major quality recalls, safety incidents, or regulatory actions in the past 3 years? If yes, describe the issue and resolution.",tags:["Required","Risk disclosure"]},
+        ]
+      },
+      {
+        cat:"A5 · Logistics & Shipping",
+        dot:"#854F0B",
+        qs:[
+          {n:"A5.01",text:"What Incoterms do you quote under (EXW, FOB, CIF, DDP)? Can you quote DDP San Francisco, CA?",tags:["Required","Landed cost clarity"]},
+          {n:"A5.02",text:"Which freight forwarders and carriers do you typically use for shipments to the US West Coast?",tags:["Preferred","Logistics planning"]},
+          {n:"A5.03",text:"What is your typical transit time to San Francisco, CA by air freight? By sea freight?",tags:["Required","Lead-time data"]},
+          {n:"A5.04",text:"Do you have a US-based stocking warehouse or distribution partner? If yes, where and what inventory levels are maintained?",tags:["Preferred","Domestic buffer"]},
+          {n:"A5.05",text:"How do you handle export documentation (packing list, commercial invoice, certificate of origin, HTS classification)? Do you have a licensed customs broker?",tags:["Required","Import compliance"]},
+          {n:"A5.06",text:"For hazardous goods (batteries, chemicals): What IATA/IMDG certifications do you hold for air/sea shipment of dangerous goods?",tags:["Required (batteries)","Hazmat compliance"]},
+        ]
+      },
+      {
+        cat:"A6 · Business Continuity & Risk",
+        dot:"#A32D2D",
+        qs:[
+          {n:"A6.01",text:"Do you have a documented Business Continuity Plan (BCP) and Disaster Recovery Plan (DRP)? When was it last tested?",tags:["Required","Resilience"]},
+          {n:"A6.02",text:"What natural disaster risks apply to your facility location (earthquake, flood, typhoon)? What mitigation measures are in place?",tags:["Required","Physical risk"]},
+          {n:"A6.03",text:"If your primary facility were disrupted for 4 weeks, how would you fulfill existing orders? Please describe your contingency supply plan.",tags:["Required","Scenario test"]},
+          {n:"A6.04",text:"How many of your key raw material inputs come from a single source? For any single-source input, what is your backup plan?",tags:["Required","Sub-tier risk"]},
+          {n:"A6.05",text:"Have you experienced a supply disruption lasting more than 2 weeks in the past 3 years? If yes, what was the cause and resolution time?",tags:["Required","Historical resilience"]},
+          {n:"A6.06",text:"Do you carry product liability insurance? What is the coverage amount? Please provide your insurance certificate.",tags:["Required","Liability coverage"]},
+        ]
+      },
+      {
+        cat:"A7 · Sustainability & Ethics",
+        dot:"#3B6D11",
+        qs:[
+          {n:"A7.01",text:"Do you have a published ESG or sustainability policy? Do you report to CDP, GRI, or similar frameworks?",tags:["Preferred","ESG posture"]},
+          {n:"A7.02",text:"Have you completed a conflict minerals (3TG) assessment under the Dodd-Frank Act? Please provide your CMRT (Conflict Minerals Reporting Template).",tags:["Required","Minerals compliance"]},
+          {n:"A7.03",text:"Do you comply with RoHS, REACH, and WEEE directives? Please attach your declaration of conformity.",tags:["Required (EU-bound parts)","Material compliance"]},
+          {n:"A7.04",text:"Do you have a published Supplier Code of Conduct covering child labor, forced labor, and fair wages? Do you require your own sub-tier suppliers to comply?",tags:["Required","Labor compliance"]},
+          {n:"A7.05",text:"Have you been audited by a third-party social compliance body (SA8000, SMETA, or equivalent) in the past 2 years? Please attach the most recent audit report.",tags:["Preferred","Social audit"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"airframe",
+    icon:"✈",
+    color:"#534AB7",
+    bg:"#EEEDFE",
+    title:"Section B1 — Airframe & Structure",
+    sub:"Carbon fiber composites · EPS foam · Wing panels · Tail assembly · Servo actuators · Control linkages",
+    groups:[
+      {
+        cat:"B1.1 · Carbon Fiber / Composite Materials",
+        dot:"#534AB7",
+        qs:[
+          {n:"B1.01",text:"What fiber grade(s) do you supply (T300, T700, T800, T1000, IM6, IM7, IM9, HM)? Please provide tensile strength and modulus data for each.",tags:["Required","Material spec"]},
+          {n:"B1.02",text:"What resin systems are you qualified to supply (epoxy, BMI, PEEK)? What cure temperatures are required?",tags:["Required","Process compatibility"]},
+          {n:"B1.03",text:"What is your prepreg out-life specification (at room temperature and at -18°C storage)?",tags:["Required","Cold chain logistics"]},
+          {n:"B1.04",text:"Do you supply aerospace-qualified prepreg per AIMS, BMS, or equivalent OEM specifications? If so, which approvals do you hold?",tags:["Required","Aerospace qualification"]},
+          {n:"B1.05",text:"What is your fiber areal weight (FAW) consistency (±g/m² tolerance) across rolls and lot-to-lot?",tags:["Required","Material consistency"]},
+          {n:"B1.06",text:"Do you have a US-based authorized distributor who maintains refrigerated storage? Who is it, and where are they located?",tags:["Required","Cold chain access"]},
+          {n:"B1.07",text:"What certifications do you hold for your prepreg manufacturing process? (NADCAP, AS9100D, customer-specific QPL)",tags:["Required","Process certification"]},
+          {n:"B1.08",text:"Can you provide material test reports (MTR) with each shipment including fiber volume fraction, void content, and mechanical test data?",tags:["Required","Material traceability"]},
+        ]
+      },
+      {
+        cat:"B1.2 · Servo Actuators",
+        dot:"#993C1D",
+        qs:[
+          {n:"B1.09",text:"What is the stall torque, no-load speed, and current draw of the servo at 6V and 7.4V?",tags:["Required","Performance spec"]},
+          {n:"B1.10",text:"What is the IP/ingress protection rating of the servo? Is it waterproof for all-weather UAV operations?",tags:["Required","Environmental rating"]},
+          {n:"B1.11",text:"What is the servo's MTBF (Mean Time Between Failure) rating? Do you have field data from UAV deployments?",tags:["Required","Reliability data"]},
+          {n:"B1.12",text:"What is the servo's operating temperature range? Is it qualified for operations from -20°C to +55°C?",tags:["Required","Environmental spec"]},
+          {n:"B1.13",text:"What communication protocol does the servo support (PWM, PPM, SBus, CAN, RS-485)?",tags:["Required","Integration spec"]},
+          {n:"B1.14",text:"Do you offer custom gear ratios or torque/speed configurations for OEM UAV programs?",tags:["Preferred","OEM flexibility"]},
+        ]
+      },
+      {
+        cat:"B1.3 · EPS / Foam Structure",
+        dot:"#185FA5",
+        qs:[
+          {n:"B1.15",text:"What is the density range of your EPS foam (g/cm³)? Can you supply frangible/crash-absorbent grades?",tags:["Required","Material spec"]},
+          {n:"B1.16",text:"Can you produce custom-molded EPS shells to Zipline's tooling specifications? What is the tooling lead time and cost?",tags:["Required","Custom molding"]},
+          {n:"B1.17",text:"What is your minimum lot size for custom-molded EPS shells?",tags:["Required","MOQ"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"propulsion",
+    icon:"⚡",
+    color:"#993C1D",
+    bg:"#FAECE7",
+    title:"Section B2 — Propulsion (Motors & ESCs)",
+    sub:"Brushless DC motors · Electronic Speed Controllers · Propellers · VTOL lift motors · Droid thrusters",
+    groups:[
+      {
+        cat:"B2.1 · Brushless DC Motors",
+        dot:"#993C1D",
+        qs:[
+          {n:"B2.01",text:"Provide a complete motor performance table: KV rating, no-load current, peak current, efficiency curve, and thrust curve vs. RPM.",tags:["Required","Performance spec"]},
+          {n:"B2.02",text:"What is the IP rating of the motor? Can it operate in rain, dust, and temperatures from -20°C to +60°C?",tags:["Required","Environmental rating"]},
+          {n:"B2.03",text:"What is the motor's rated continuous power (W) and peak power (W, 30-second rating)?",tags:["Required","Power spec"]},
+          {n:"B2.04",text:"What is the motor's published MTBF (hours)? Do you have field data from commercial UAV programs (not just bench testing)?",tags:["Required","Reliability data"]},
+          {n:"B2.05",text:"What are the motor shaft dimensions, mounting pattern (mm), and recommended propeller adapter specifications?",tags:["Required","Mechanical integration"]},
+          {n:"B2.06",text:"Are your motors compliant with US NDAA Section 848? Please provide a written attestation of component origin at the sub-assembly level (magnets, windings, bearings, housing).",tags:["Required","NDAA compliance"]},
+          {n:"B2.07",text:"What is the source country for your permanent magnets (neodymium)? Are any rare earth materials sourced from China?",tags:["Required","Sub-tier geo risk"]},
+          {n:"B2.08",text:"Do you offer 100% dynamic balance testing and vibration reporting for each motor unit?",tags:["Required","Quality for UAV"]},
+          {n:"B2.09",text:"Can you provide motor matching/binning services (paired sets within ±2% KV and current draw) for redundant dual-motor configurations?",tags:["Preferred","Zipline dual-motor design"]},
+        ]
+      },
+      {
+        cat:"B2.2 · Electronic Speed Controllers (ESC)",
+        dot:"#185FA5",
+        qs:[
+          {n:"B2.10",text:"What is the ESC's continuous current rating (A), burst current rating (A, 10s), and input voltage range (S)?",tags:["Required","Power spec"]},
+          {n:"B2.11",text:"What control algorithm does the ESC use — sinusoidal FOC (Field Oriented Control) or trapezoidal (square wave)? What is the PWM frequency?",tags:["Required","Control spec"]},
+          {n:"B2.12",text:"What communication protocols are supported (PWM, DSHOT, CAN, RS-485, MAVLink)? Is DroneCAN supported?",tags:["Required","Integration spec"]},
+          {n:"B2.13",text:"What are the ESC's thermal protection and over-current protection features? What is the thermal shutdown temperature?",tags:["Required","Safety features"]},
+          {n:"B2.14",text:"What is the ESC's IP rating? Is it sealed for all-weather UAV operation?",tags:["Required","Environmental rating"]},
+          {n:"B2.15",text:"Does the ESC support real-time telemetry output (motor RPM, voltage, current, temperature) via data link?",tags:["Required","Telemetry integration"]},
+          {n:"B2.16",text:"Are your ESCs NDAA Section 848 compliant? Confirm country of origin for the MCU, MOSFETs, and gate driver ICs.",tags:["Required","NDAA compliance"]},
+          {n:"B2.17",text:"Do you offer custom firmware or API access for OEM autopilot integration?",tags:["Preferred","OEM integration"]},
+        ]
+      },
+      {
+        cat:"B2.3 · Propellers",
+        dot:"#3B6D11",
+        qs:[
+          {n:"B2.18",text:"Provide thrust and efficiency data (g/W) at your recommended operating RPM range with matched motor.",tags:["Required","Performance data"]},
+          {n:"B2.19",text:"What is the propeller's material (nylon, glass-filled, full carbon fiber)? What is the specific gravity and failure mode under impact?",tags:["Required","Material spec"]},
+          {n:"B2.20",text:"What is your dynamic balance standard (g·cm tolerance per blade)? Is 100% dynamic balance testing performed?",tags:["Required","Vibration quality"]},
+          {n:"B2.21",text:"What is the propeller's rated tip speed (m/s) and maximum RPM? What is the safety factor on blade root stress?",tags:["Required","Structural spec"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"power",
+    icon:"🔋",
+    color:"#854F0B",
+    bg:"#FAEEDA",
+    title:"Section B3 — Power & Energy (Batteries & BMS)",
+    sub:"LiPo / Li-ion battery packs · Battery Management Systems · Power distribution · Voltage regulators",
+    groups:[
+      {
+        cat:"B3.1 · LiPo / Li-ion Flight Battery Packs",
+        dot:"#854F0B",
+        qs:[
+          {n:"B3.01",text:"Provide full cell specifications: chemistry (LiPo, Li-ion NMC, LFP, semi-solid state), nominal voltage per cell, capacity (mAh), internal resistance (mΩ), and energy density (Wh/kg).",tags:["Required","Cell spec"]},
+          {n:"B3.02",text:"What is the maximum continuous discharge rate (C-rating)? What is the peak discharge rate (10-second burst)?",tags:["Required","Power delivery spec"]},
+          {n:"B3.03",text:"What is the cycle life specification (number of cycles to 80% capacity retention)?",tags:["Required","Lifecycle spec"]},
+          {n:"B3.04",text:"What is the operating temperature range (charge and discharge)? What is performance degradation at -20°C and +50°C?",tags:["Required","Environmental spec"]},
+          {n:"B3.05",text:"What cell manufacturer supplies your battery cells? Where are the cells manufactured?",tags:["Required","Sub-tier geo risk"]},
+          {n:"B3.06",text:"Does the battery pack include an integrated BMS with cell balancing, over-temperature protection, over-current protection, and short-circuit protection?",tags:["Required","Safety features"]},
+          {n:"B3.07",text:"What is your maximum fast-charge rate (C-rating) for your quick-swap battery design? What charger is required?",tags:["Required","Zipline quick-swap design"]},
+          {n:"B3.08",text:"What UN38.3 test report and IATA Section II certifications do you hold for air transport of the battery pack?",tags:["Required","Hazmat shipping compliance"]},
+          {n:"B3.09",text:"Do you offer a state-of-health (SoH) monitoring API or connector that integrates with Zipline's ground control system?",tags:["Preferred","GCS integration"]},
+          {n:"B3.10",text:"What is the source country of your lithium, cobalt, nickel, graphite, and manganese inputs? Please provide a conflict minerals declaration.",tags:["Required","Conflict minerals"]},
+          {n:"B3.11",text:"Are you able to customize the connector, form factor, and BMS firmware for Zipline's quick-swap battery interface?",tags:["Preferred","Custom OEM design"]},
+          {n:"B3.12",text:"What quality tests are performed on 100% of units before shipment (capacity test, internal resistance, hipot, nail penetration)?",tags:["Required","Outgoing quality"]},
+          {n:"B3.13",text:"What is your warranty period and warranty claim process for field battery failures?",tags:["Required","Commercial terms"]},
+        ]
+      },
+      {
+        cat:"B3.2 · Battery Management System (BMS ICs)",
+        dot:"#185FA5",
+        qs:[
+          {n:"B3.14",text:"Which BMS IC do you use (TI BQxxxx, ADI LTC68xx, Renesas ISL94xx, other)? Is it sourced directly from the OEM or through distribution?",tags:["Required","Component origin"]},
+          {n:"B3.15",text:"What is your current on-hand inventory and on-order pipeline for this IC? What buffer stock do you maintain?",tags:["Required","Availability risk"]},
+          {n:"B3.16",text:"What was your worst-case lead time for this IC during 2021–2023? How do you plan to prevent a recurrence?",tags:["Required","Historical volatility"]},
+          {n:"B3.17",text:"Do you qualify a second-source BMS IC? If yes, which part number and from which manufacturer?",tags:["Required","Dual-source readiness"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"avionics",
+    icon:"🖥",
+    color:"#3B6D11",
+    bg:"#EAF3DE",
+    title:"Section B4 — Avionics & Flight Control",
+    sub:"Flight controllers · IMU / gyroscopes · Barometric sensors · Magnetometers · Microcontrollers (MCU) · Airspeed sensors",
+    groups:[
+      {
+        cat:"B4.1 · Flight Controller / Autopilot",
+        dot:"#3B6D11",
+        qs:[
+          {n:"B4.01",text:"What processor architecture and OS/RTOS does your autopilot use (Arm Cortex-M, -A, NuttX, FreeRTOS, proprietary)?",tags:["Required","Architecture spec"]},
+          {n:"B4.02",text:"What is the control loop execution rate (Hz) for inner loop attitude control and outer loop position control?",tags:["Required","Control performance"]},
+          {n:"B4.03",text:"What software development standard does your firmware comply with (DO-178C, MISRA C, IEC 61508)?",tags:["Required","Software quality"]},
+          {n:"B4.04",text:"What failsafe behaviors are implemented (loss of GPS, loss of datalink, low battery, IMU failure)? Are these configurable?",tags:["Required","Safety behavior"]},
+          {n:"B4.05",text:"Does your autopilot support MAVLink, UAVCAN/DroneCAN, and ROS 2 interfaces? Is the API/SDK documented and available to Zipline?",tags:["Required","Integration spec"]},
+          {n:"B4.06",text:"What redundancy architecture does your autopilot support (dual IMU, dual GPS, dual power rail)?",tags:["Required","Redundancy design"]},
+          {n:"B4.07",text:"Is your autopilot software export-controlled (EAR/ITAR)? If yes, under which ECCN?",tags:["Required","Export control"]},
+          {n:"B4.08",text:"Do you offer DO-178C DAL-B or higher certified builds for safety-critical applications?",tags:["Preferred","Certification path"]},
+        ]
+      },
+      {
+        cat:"B4.2 · IMU / MEMS Sensors",
+        dot:"#993C1D",
+        qs:[
+          {n:"B4.09",text:"Provide full IMU specifications: axes, bias instability (°/hr for gyro, μg for accel), noise spectral density, vibration rectification error (VRE).",tags:["Required","Sensor spec"]},
+          {n:"B4.10",text:"What is the sensor's operating temperature range and temperature coefficient of bias (TCB)?",tags:["Required","Thermal performance"]},
+          {n:"B4.11",text:"Is the IMU qualified to AEC-Q100 or equivalent automotive/industrial standard? What shock and vibration levels has it been tested to?",tags:["Required","Qualification standard"]},
+          {n:"B4.12",text:"What is your current production lead time for this sensor? What was peak lead time during 2021–2023?",tags:["Required","Lead-time history"]},
+          {n:"B4.13",text:"Do you offer factory calibration with an individual calibration certificate for each unit?",tags:["Required","Calibration traceability"]},
+        ]
+      },
+      {
+        cat:"B4.3 · Microcontrollers (MCU)",
+        dot:"#534AB7",
+        qs:[
+          {n:"B4.14",text:"What is the current on-hand stock at your distribution partners (Digi-Key, Mouser, Arrow)? Provide part number and quantity.",tags:["Required","Availability snapshot"]},
+          {n:"B4.15",text:"What is your published lead time today? What is your lead time if demand spikes 3× (e.g., Zipline fleet expansion)?",tags:["Required","Surge capacity"]},
+          {n:"B4.16",text:"Do you offer a supply assurance program (long-term supply agreement, inventory reservation, last-time-buy notification)?",tags:["Required","Supply continuity"]},
+          {n:"B4.17",text:"What is your product lifecycle roadmap for this MCU? When is end-of-life notification planned?",tags:["Required","Lifecycle risk"]},
+          {n:"B4.18",text:"Where is this MCU fabricated (fab location, node)? Is there a second fab source?",tags:["Required","Semiconductor geo risk"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"navigation",
+    icon:"🛰",
+    color:"#185FA5",
+    bg:"#E6F1FB",
+    title:"Section B5 — Navigation & Sensing",
+    sub:"GNSS / GPS modules · Computer vision sensors · Obstacle avoidance LiDAR · Rangefinders · Winch encoders",
+    groups:[
+      {
+        cat:"B5.1 · GNSS / GPS Modules",
+        dot:"#185FA5",
+        qs:[
+          {n:"B5.01",text:"Which GNSS constellations does your module support simultaneously (GPS L1/L2/L5, GLONASS, Galileo E1/E5, BeiDou B1/B2, QZSS)?",tags:["Required","Constellation coverage"]},
+          {n:"B5.02",text:"What is the horizontal accuracy (CEP, m) in standard GNSS mode and in RTK mode?",tags:["Required","Accuracy spec"]},
+          {n:"B5.03",text:"What is the Time-to-First-Fix (TTFF) from cold start and hot start?",tags:["Required","Acquisition spec"]},
+          {n:"B5.04",text:"Does the module include anti-jamming and anti-spoofing features? What is the rejection ratio for spoofed signals?",tags:["Required","Security features"]},
+          {n:"B5.05",text:"What is the update rate (Hz) and the latency from GNSS measurement to position output?",tags:["Required","Real-time performance"]},
+          {n:"B5.06",text:"What interfaces are supported (UART, SPI, I2C, USB)? Is UBX binary protocol supported for high-rate raw data logging?",tags:["Required","Integration spec"]},
+          {n:"B5.07",text:"Is your module designed for UAV dynamic conditions (high acceleration, vibration, rapid altitude change)?",tags:["Required","UAV suitability"]},
+          {n:"B5.08",text:"For modules built on third-party chipsets (e.g., u-blox): Is the chipset genuine and sourced directly from the chipset manufacturer? Please provide proof of authorized distribution.",tags:["Required","Counterfeit prevention"]},
+        ]
+      },
+      {
+        cat:"B5.2 · Obstacle Avoidance / LiDAR",
+        dot:"#0F6E56",
+        qs:[
+          {n:"B5.09",text:"What is the sensor's detection range (min/max meters) and field of view (horizontal and vertical degrees)?",tags:["Required","Sensing spec"]},
+          {n:"B5.10",text:"What is the false positive rate in typical UAV operating conditions (rain, direct sunlight, dust)?",tags:["Required","Environmental performance"]},
+          {n:"B5.11",text:"What is the sensor output rate (Hz) and data interface (UART, SPI, Ethernet, ROS)?",tags:["Required","Integration spec"]},
+          {n:"B5.12",text:"Has the sensor been validated for autonomous obstacle avoidance in a regulatory-approved BVLOS context? Please provide references.",tags:["Preferred","Regulatory acceptance"]},
+        ]
+      },
+      {
+        cat:"B5.3 · Computer Vision / Image Sensor",
+        dot:"#534AB7",
+        qs:[
+          {n:"B5.13",text:"What is the sensor resolution, pixel size, and full-well capacity? Is it a global shutter or rolling shutter?",tags:["Required","Sensor spec"]},
+          {n:"B5.14",text:"What is the dynamic range (dB) and quantum efficiency at key wavelengths for delivery zone detection?",tags:["Required","Performance spec"]},
+          {n:"B5.15",text:"What is the sensor's power consumption at full resolution and full frame rate?",tags:["Required","Power budget"]},
+          {n:"B5.16",text:"What is the current and historical worst-case lead time for this sensor? What is the wafer allocation process?",tags:["Required","Semiconductor lead time"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"communication",
+    icon:"📡",
+    color:"#0F6E56",
+    bg:"#E1F5EE",
+    title:"Section B6 — Communication & ADS-B",
+    sub:"LTE / 4G cellular modems · RF telemetry modules · ADS-B transponders · Antennas",
+    groups:[
+      {
+        cat:"B6.1 · LTE / Cellular Modems",
+        dot:"#0F6E56",
+        qs:[
+          {n:"B6.01",text:"Which LTE categories and bands does your module support? Is it certified for US carriers (AT&T, Verizon, T-Mobile) including Band 14 (FirstNet)?",tags:["Required","US carrier certification"]},
+          {n:"B6.02",text:"What is the module's maximum data throughput (DL/UL Mbps) and latency in LTE Cat 12 mode?",tags:["Required","C2 link performance"]},
+          {n:"B6.03",text:"Does the module include a hardware security element (eSIM, TPM, secure boot) for protected command-and-control link authentication?",tags:["Required","C2 security"]},
+          {n:"B6.04",text:"What is the module's operating temperature range and MTBF?",tags:["Required","Reliability spec"]},
+          {n:"B6.05",text:"Does the module comply with FCC Part 15/Part 22 and hold FCC ID? Please provide the FCC ID.",tags:["Required","US regulatory certification"]},
+          {n:"B6.06",text:"What is your firmware update process for deployed modules? Can updates be pushed OTA (over-the-air)?",tags:["Required","Maintainability"]},
+          {n:"B6.07",text:"Is your module on the FCC 'Covered List' or related to any entity on the US Entity List? Confirm with a written compliance declaration.",tags:["Required","NDAA / FCC compliance"]},
+        ]
+      },
+      {
+        cat:"B6.2 · RF Telemetry Modules",
+        dot:"#185FA5",
+        qs:[
+          {n:"B6.08",text:"What frequency band does your telemetry radio operate in (900 MHz, 2.4 GHz, 5.8 GHz)? Is it FCC Part 15 certified?",tags:["Required","Frequency certification"]},
+          {n:"B6.09",text:"What is the maximum range in line-of-sight conditions (km) at your stated TX power?",tags:["Required","Range spec"]},
+          {n:"B6.10",text:"What spread spectrum technique is used (FHSS, DSSS, OFDM)? What is the link budget (dBm)?",tags:["Required","RF performance"]},
+          {n:"B6.11",text:"Does the module support MAVLink passthrough and bidirectional telemetry with latency under 50ms?",tags:["Required","Protocol compatibility"]},
+        ]
+      },
+      {
+        cat:"B6.3 · ADS-B Transponders",
+        dot:"#993C1D",
+        qs:[
+          {n:"B6.12",text:"Is your transponder FAA TSO certified? Which TSO(s) does it hold (TSO-C145e, TSO-C166b, other)?",tags:["Required","FAA certification"]},
+          {n:"B6.13",text:"Does the transponder support both 1090 MHz Extended Squitter (ADS-B Out) and 978 MHz UAT (ADS-B In)?",tags:["Required","Dual-link support"]},
+          {n:"B6.14",text:"What is the transponder's SIL (Safety Integrity Level) and SDA (System Design Assurance) level for GPS integrity reporting?",tags:["Required","Safety certification"]},
+          {n:"B6.15",text:"What is the weight and power consumption of the transponder? Provide full SWaP (Size, Weight, Power) datasheet.",tags:["Required","UAV integration spec"]},
+          {n:"B6.16",text:"Has the transponder been tested to DO-160G environmental standards? Provide the test report.",tags:["Required","Environmental qualification"]},
+          {n:"B6.17",text:"Does the transponder support dynamic ICAO address assignment and GCS-configurable squawk codes?",tags:["Preferred","Operational flexibility"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"payload",
+    icon:"📦",
+    color:"#72243E",
+    bg:"#FBEAF0",
+    title:"Section B7 — Payload & Delivery",
+    sub:"Payload bay / cargo compartment · Parachute release mechanism · Winch / tether system · Thermal insulation",
+    groups:[
+      {
+        cat:"B7.1 · Payload Bay & Thermal Packaging",
+        dot:"#72243E",
+        qs:[
+          {n:"B7.01",text:"What thermal performance does your insulated container achieve (°C maintained for how many hours at what ambient temperature)?",tags:["Required","Cold chain spec"]},
+          {n:"B7.02",text:"Has your packaging been validated for vaccine cold-chain (2–8°C) and blood product delivery (1–10°C)?",tags:["Required","Medical payload validation"]},
+          {n:"B7.03",text:"What is the payload bay weight (tare weight) and maximum payload capacity (grams)?",tags:["Required","Weight spec"]},
+          {n:"B7.04",text:"What are the dimensions (mm) and mounting interface of the payload bay for integration with Zipline's airframe?",tags:["Required","Mechanical integration"]},
+          {n:"B7.05",text:"Can you provide a custom drop-in container design with Zipline's payload release interface? What is the NRE (non-recurring engineering) cost?",tags:["Preferred","OEM custom design"]},
+        ]
+      },
+      {
+        cat:"B7.2 · Parachute Release Mechanism",
+        dot:"#185FA5",
+        qs:[
+          {n:"B7.06",text:"Has your parachute system been accepted by the FAA for use in BVLOS drone delivery operations? Provide the relevant waiver or exemption documentation.",tags:["Required","FAA acceptance"]},
+          {n:"B7.07",text:"What is the deployment reliability rate (% successful deployments across how many tests)?",tags:["Required","Reliability data"]},
+          {n:"B7.08",text:"What is the minimum deployment altitude and what are the descent rate and landing zone accuracy specifications?",tags:["Required","Performance spec"]},
+          {n:"B7.09",text:"What is the release mechanism's actuation type (pyrotechnic, spring, electromagnetic) and what is its operating voltage?",tags:["Required","Integration spec"]},
+          {n:"B7.10",text:"What is the package delivery accuracy (landing zone diameter at 5 m/s wind)?",tags:["Required","Delivery precision"]},
+        ]
+      },
+      {
+        cat:"B7.3 · Winch / Tether System (P2 Droid)",
+        dot:"#0F6E56",
+        qs:[
+          {n:"B7.11",text:"What is the winch motor's rated torque (Nm), speed (RPM), and continuous power (W) at your recommended operating point?",tags:["Required","Motor performance"]},
+          {n:"B7.12",text:"What is the tether cable material, diameter, breaking strength, and bending fatigue life (number of cycles)?",tags:["Required","Tether spec"]},
+          {n:"B7.13",text:"What is the encoder resolution (counts/rev) and position accuracy of the tether length measurement?",tags:["Required","Position sensing"]},
+          {n:"B7.14",text:"Has this winch system been qualified for operation at 300 ft altitude (91 m) with a 3 kg payload in 15 m/s wind?",tags:["Required","Environmental validation"]},
+          {n:"B7.15",text:"What is the motor drive / ESC interface — CAN bus, PWM, or proprietary? Is it compatible with PX4 or custom autopilot integration?",tags:["Required","Integration spec"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"safety",
+    icon:"🛡",
+    color:"#A32D2D",
+    bg:"#FCEBEB",
+    title:"Section B8 — Safety & Redundancy",
+    sub:"Emergency parachute systems · Redundant flight controllers · Kevlar reinforcement",
+    groups:[
+      {
+        cat:"B8.1 · Emergency Parachute Systems",
+        dot:"#A32D2D",
+        qs:[
+          {n:"B8.01",text:"What trigger mechanisms does your emergency parachute support (autopilot signal, barometric freefall detect, G-sensor, manual command)?",tags:["Required","Activation interface"]},
+          {n:"B8.02",text:"What is the system's activation-to-full-deployment time (ms)? What minimum altitude is required?",tags:["Required","Response time"]},
+          {n:"B8.03",text:"Has your system been tested for tangling or fouling with the drone propellers or airframe structure?",tags:["Required","Airframe compatibility"]},
+          {n:"B8.04",text:"What is the maximum drone AUW (All-Up Weight) your parachute is rated to handle?",tags:["Required","Weight rating"]},
+          {n:"B8.05",text:"What is the recommended replacement or inspection interval for the parachute canopy and deployment mechanism?",tags:["Required","Maintenance spec"]},
+        ]
+      },
+      {
+        cat:"B8.2 · Redundant Systems",
+        dot:"#534AB7",
+        qs:[
+          {n:"B8.06",text:"Do you offer a dual-redundant autopilot configuration? How does hot-standby switchover work and what is the switchover latency?",tags:["Required","Redundancy spec"]},
+          {n:"B8.07",text:"How does your system handle split-brain or disagreement between two redundant sensors or autopilots?",tags:["Required","Fault tolerance"]},
+          {n:"B8.08",text:"What is your recommended inspection protocol for redundant safety systems after a flight anomaly?",tags:["Preferred","Maintenance guidance"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"ground",
+    icon:"🏗",
+    color:"#444441",
+    bg:"#F1EFE8",
+    title:"Section B9 — Ground Support",
+    sub:"Pneumatic launch rail / catapult · Battery charging station · Ground control server & software",
+    groups:[
+      {
+        cat:"B9.1 · Pneumatic Launch System",
+        dot:"#444441",
+        qs:[
+          {n:"B9.01",text:"What is the peak launch force (N) and acceleration profile (G, ms)? Can you match Zipline P1's 0–60 mph in 0.25 seconds specification?",tags:["Required","Performance spec"]},
+          {n:"B9.02",text:"What is the launch rail length (m) and minimum site footprint required?",tags:["Required","Site planning"]},
+          {n:"B9.03",text:"What power supply is required (VAC/Hz) and what is the cycle time between launches?",tags:["Required","Infrastructure spec"]},
+          {n:"B9.04",text:"What is the rated operational life (number of launch cycles) before major maintenance?",tags:["Required","Maintenance lifecycle"]},
+          {n:"B9.05",text:"What safety interlocks are built into the launch system? Does it integrate with an airspace deconfliction signal?",tags:["Required","Safety design"]},
+          {n:"B9.06",text:"Have you deployed pneumatic launch systems in tropical or sub-Saharan climates? Provide references.",tags:["Preferred","Operational experience"]},
+        ]
+      },
+      {
+        cat:"B9.2 · Ground Control Server & Software",
+        dot:"#185FA5",
+        qs:[
+          {n:"B9.07",text:"What operating system and hardware platform does your GCS software run on? Is it containerized (Docker/Kubernetes)?",tags:["Required","Platform spec"]},
+          {n:"B9.08",text:"What is your software update and patch cadence? How are critical security patches delivered to field-deployed systems?",tags:["Required","Software maintenance"]},
+          {n:"B9.09",text:"Does your GCS support redundant server failover? What is the RTO (Recovery Time Objective) and RPO (Recovery Point Objective)?",tags:["Required","Availability SLA"]},
+          {n:"B9.10",text:"What cybersecurity certifications or audits does your GCS software hold (SOC 2 Type II, ISO 27001, penetration test reports)?",tags:["Required","Cyber compliance"]},
+          {n:"B9.11",text:"Does your GCS store or transmit flight data to cloud servers? If yes, in which country are those servers located?",tags:["Required","Data residency"]},
+          {n:"B9.12",text:"What APIs and SDK documentation do you provide for Zipline to integrate its proprietary ZipNav autopilot with your GCS?",tags:["Required","Integration spec"]},
+        ]
+      },
+    ]
+  },
+  {
+    id:"country",
+    icon:"🌏",
+    color:"#185FA5",
+    bg:"#E6F1FB",
+    title:"Section C — Country-Specific Questions",
+    sub:"Triggered by supplier origin country · Apply ONLY to relevant suppliers",
+    groups:[
+      {
+        cat:"C1 · 🇨🇳 China-Based Suppliers",
+        dot:"#A32D2D",
+        qs:[
+          {n:"C1.01",text:"Is your company registered on the Shanghai Stock Exchange, Shenzhen Stock Exchange, or Hong Kong Stock Exchange? Are any of your parent entities state-owned enterprises (SOEs) or controlled by the Chinese Communist Party (CCP) directly or indirectly?",tags:["Required","NDAA critical"]},
+          {n:"C1.02",text:"Confirm in writing that your company, and all sub-tier suppliers involved in this component, are NOT on the US Department of Defense's 1260H list of Chinese Military Companies, the BIS Entity List, the OFAC SDN List, or the FCC Covered List.",tags:["Required","Multi-list compliance check"]},
+          {n:"C1.03",text:"Under China's National Intelligence Law (2017) and Data Security Law (2021), could your company be compelled to provide data, access, or technical cooperation to Chinese government authorities? How do you address this risk for products shipped to US customers?",tags:["Required","Data security risk"]},
+          {n:"C1.04",text:"What US Section 301 tariff rate applies to this component under its HTS code? Who is responsible for tariff payment under your proposed Incoterms? What is the current tariff rate effective April 2025?",tags:["Required","Tariff cost clarity"]},
+          {n:"C1.05",text:"Do any of your employees, shareholders, or board members have active CCP membership that could create a conflict of interest in serving US defense-adjacent customers?",tags:["Required","NDAA risk"]},
+          {n:"C1.06",text:"Is your company willing and able to undergo a third-party supply chain audit (e.g., by a US-accredited auditor) to verify component origin claims at the sub-assembly level?",tags:["Required","Auditability"]},
+          {n:"C1.07",text:"What is your contingency plan if the US imposes additional export restrictions or sanctions affecting the export of your product to Zipline? Do you have production capacity outside China (Vietnam, Mexico, Malaysia) that could be activated?",tags:["Required","Geo-political continuity"]},
+          {n:"C1.08",text:"For battery suppliers specifically: Confirm whether your lithium, cobalt, or graphite raw materials are sourced from regions under conflict minerals regulations or controlled by sanctioned entities.",tags:["Required (batteries)","Conflict minerals"]},
+          {n:"C1.09",text:"What anti-counterfeiting measures do you have for your products (hologram labels, QR traceability, authentication API)?",tags:["Required","Counterfeit risk — high in China-sourced components"]},
+          {n:"C1.10",text:"Do you have a US-based entity, subsidiary, or legal representative who can sign commercial contracts under US jurisdiction?",tags:["Preferred","Contract jurisdiction"]},
+        ]
+      },
+      {
+        cat:"C2 · 🇩🇪 Germany-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C2.01",text:"Are your products subject to EU Dual-Use Regulation (EC 2021/821)? If yes, under which CN/ECCN code, and what export license is required for shipment to the US?",tags:["Required","EU export control"]},
+          {n:"C2.02",text:"Do your products comply with EU RoHS 2 (2011/65/EU), REACH (1907/2006), and CE Marking requirements? Please attach current declarations of conformity.",tags:["Required","EU compliance"]},
+          {n:"C2.03",text:"What is your experience shipping to the US under the EU-US Trade Agreement? Are you enrolled in the AEO (Authorised Economic Operator) program for expedited customs clearance?",tags:["Required","Trade compliance"]},
+          {n:"C2.04",text:"Do you comply with the German Supply Chain Due Diligence Act (LkSG) for human rights and environmental risk management in your supply chain?",tags:["Required","Sustainability compliance"]},
+          {n:"C2.05",text:"For servo and motor suppliers: Are your products ATEX or IECEx rated for use in potentially explosive environments (relevant for Zipline's hydrogen fuel cell future roadmap)?",tags:["Preferred","Future-proofing"]},
+          {n:"C2.06",text:"Do you have a US distribution partner or repair depot that can service warranty claims without returning product to Germany?",tags:["Preferred","Service proximity"]},
+        ]
+      },
+      {
+        cat:"C3 · 🇯🇵 Japan-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C3.01",text:"Are your products subject to Japan's Foreign Exchange and Foreign Trade Act (FEFTA) export controls? If yes, under which category, and what licensing process applies for US shipments?",tags:["Required","Japan export control"]},
+          {n:"C3.02",text:"Do you comply with the Japanese Industrial Standards (JIS) relevant to your product? Are your products also CE and UL certified?",tags:["Required","Certification standards"]},
+          {n:"C3.03",text:"Is your company a member of any Japan government-sponsored strategic industry consortium (e.g., NEDO, METI programs)? Does this create any restriction on technology transfer to US customers?",tags:["Required","Technology transfer risk"]},
+          {n:"C3.04",text:"What is your typical transit time for air freight from Japan to San Francisco (SFO)? Do you have a US warehouse or distribution partner?",tags:["Required","Logistics clarity"]},
+          {n:"C3.05",text:"For semiconductor suppliers (IMU, image sensors): Do you have a second fabrication source outside Japan to mitigate earthquake or typhoon risk?",tags:["Required","Geo-physical risk"]},
+          {n:"C3.06",text:"What is your approach to yen/USD exchange rate risk for long-term supply contracts?",tags:["Preferred","Currency risk"]},
+        ]
+      },
+      {
+        cat:"C4 · 🇰🇷 South Korea-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C4.01",text:"Are your products subject to South Korea's Strategic Goods Export Control (SGEC) regulations? Which HS codes apply, and what US export license categories correspond?",tags:["Required","Export control"]},
+          {n:"C4.02",text:"Do your products comply with KC (Korean Certification) marks? Are they also UL or FCC certified for the US market?",tags:["Required","Certification standards"]},
+          {n:"C4.03",text:"For battery suppliers (Kokam, etc.): Are your lithium cells manufactured entirely in South Korea, or do you source any cells or precursor materials from China?",tags:["Required","Sub-tier origin for NDAA"]},
+          {n:"C4.04",text:"What is your supply continuity plan given South Korea's geographic proximity to North Korea and associated geopolitical risk?",tags:["Required","Geo-political risk"]},
+          {n:"C4.05",text:"Do you have US manufacturing or assembly capacity (e.g., under the Inflation Reduction Act or CHIPS Act incentive programs)?",tags:["Preferred","US reshoring"]},
+        ]
+      },
+      {
+        cat:"C5 · 🇹🇼 Taiwan-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C5.01",text:"Given Taiwan's geopolitical situation with the PRC, what is your business continuity plan if cross-strait tensions escalate to the point of supply disruption?",tags:["Required","Geo-political scenario planning"]},
+          {n:"C5.02",text:"Do you have manufacturing or assembly capacity outside Taiwan (e.g., Vietnam, Philippines, US) that could be activated in a contingency?",tags:["Required","Geographic diversification"]},
+          {n:"C5.03",text:"Are your products subject to Taiwan's Strategic High-Tech Commodities (SHTC) export control list? If yes, what license is required for US export?",tags:["Required","Export control"]},
+          {n:"C5.04",text:"For servo suppliers: Are your products BSMI (Bureau of Standards, Metrology and Inspection) certified in Taiwan and additionally FCC/CE certified?",tags:["Required","Certification standards"]},
+          {n:"C5.05",text:"Do any of your manufacturing sub-contractors operate facilities in mainland China? If yes, which sub-components are produced there?",tags:["Required","China sub-tier risk"]},
+        ]
+      },
+      {
+        cat:"C6 · 🇨🇭 Switzerland-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C6.01",text:"Are your products classified under Switzerland's Goods Control Act (GCA) for dual-use items? Do you hold an export license for shipment to the US?",tags:["Required","Swiss export control"]},
+          {n:"C6.02",text:"For GNSS module suppliers (u-blox): Does your module include any technology that is ITAR-controlled under the US Munitions List (USML)?",tags:["Required","ITAR check"]},
+          {n:"C6.03",text:"Do your products comply with EU CE marking (via Swiss MRA with EU)? Are they also FCC-authorized for the US market?",tags:["Required","Dual-market certification"]},
+          {n:"C6.04",text:"What is your lead time from Zurich / Lausanne to San Francisco by air freight? Do you use a bonded freight forwarder for customs pre-clearance?",tags:["Required","Logistics spec"]},
+          {n:"C6.05",text:"For motor suppliers (Maxon): Do you offer a US-based repair and calibration center? What is your US warranty depot location?",tags:["Preferred","Service proximity"]},
+        ]
+      },
+      {
+        cat:"C7 · 🇨🇦 Canada-Based Suppliers",
+        dot:"#3B6D11",
+        qs:[
+          {n:"C7.01",text:"Are your products subject to Export and Import Permits Act (EIPA) controls in Canada? Do you hold an individual export permit or can shipments be covered under the Canada-US General Export Permit?",tags:["Required","Export permit clarity"]},
+          {n:"C7.02",text:"Are your products covered by the USMCA (formerly NAFTA) for duty-free treatment to the US? Please provide the Certificate of Origin.",tags:["Required","USMCA tariff savings"]},
+          {n:"C7.03",text:"Is your company a registered Canadian Controlled Goods Program (CGP) participant? (Required if your products are relevant to Canadian ITAR-equivalent controls.)",tags:["Preferred","Controlled goods"]},
+          {n:"C7.04",text:"What is your transit time to San Francisco, CA by ground freight? By air? Do you have a US fulfillment partner?",tags:["Required","Logistics spec"]},
+          {n:"C7.05",text:"Is your company a member of the CCSA (Canadian Commercial Space Alliance) or AIAC (Aerospace Industries Association of Canada)?",tags:["Preferred","Industry alignment"]},
+        ]
+      },
+      {
+        cat:"C8 · 🇬🇧 UK-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C8.01",text:"Post-Brexit, are your products subject to UK Export Control Order 2008 and Strategic Export Controls? What UK OGEL (Open General Export Licence) applies to shipments to the US?",tags:["Required","UK export control"]},
+          {n:"C8.02",text:"Have your UK products been re-certified to UKCA marking (replacing CE) for UK domestic sale? Do they retain CE marking for EU and US compatibility?",tags:["Required","Certification transition"]},
+          {n:"C8.03",text:"Are your products compliant with UK RoHS (SI 2012/3032) and UK REACH (UK REACH Regulation)?",tags:["Required","Material compliance"]},
+          {n:"C8.04",text:"What is your air freight transit time from the UK to San Francisco? Do you use a US-based customs broker for pre-clearance?",tags:["Required","Logistics spec"]},
+          {n:"C8.05",text:"For ESC suppliers (APD): Are your products on the UK Ministry of Defence (MOD) Approved Products List? Does this provide additional assurance for Zipline's defense-adjacent programs?",tags:["Preferred","Defense pedigree"]},
+        ]
+      },
+      {
+        cat:"C9 · 🇦🇺 Australia-Based Suppliers",
+        dot:"#185FA5",
+        qs:[
+          {n:"C9.01",text:"Are your products subject to the Defence Export Controls (DEC) framework under the Defence Trade Controls Act 2012? What permit is required for export to the US?",tags:["Required","AU export control"]},
+          {n:"C9.02",text:"Is your company registered under Australia's Defence Industry Security Program (DISP)?",tags:["Preferred","Defense security registration"]},
+          {n:"C9.03",text:"What is your transit time to San Francisco by air freight from Sydney or Melbourne? What is your freight cost per kg?",tags:["Required","Logistics cost"]},
+          {n:"C9.04",text:"Are your products subject to ITAR or EAR (US export regulations) as they contain US-origin technology? If yes, has your company obtained the necessary re-export authorizations?",tags:["Required","Re-export compliance"]},
+        ]
+      },
+      {
+        cat:"C10 · 🇪🇺 EU-Based Suppliers (General — Belgium, Spain, Finland, Czech Republic, Italy, Poland, Austria, Netherlands)",
+        dot:"#0F6E56",
+        qs:[
+          {n:"C10.01",text:"Is your product subject to EU Dual-Use Regulation (EC 2021/821)? Under which Annex IV category does it fall? What export authorization is required for shipment to the US?",tags:["Required","EU dual-use export"]},
+          {n:"C10.02",text:"Does your product carry a valid CE Declaration of Conformity? Please attach the full technical file index and relevant harmonized standards (EN, IEC).",tags:["Required","CE certification"]},
+          {n:"C10.03",text:"Are you enrolled in the EU Authorized Economic Operator (AEO) program? This significantly reduces customs clearance time for US-bound shipments.",tags:["Preferred","AEO status"]},
+          {n:"C10.04",text:"Does your product comply with EU Battery Regulation (EU 2023/1542) for carbon footprint declaration and second-life requirements? (Relevant for battery and BMS suppliers.)",tags:["Required (batteries)","EU battery regulation"]},
+          {n:"C10.05",text:"Does your product comply with the EU Cyber Resilience Act (CRA) for connected products with digital elements? (Relevant for flight controllers, modems, ADS-B units.)",tags:["Preferred","EU cyber regulation"]},
+          {n:"C10.06",text:"What is your EXW lead time from your EU facility? What is your typical DDP transit time to San Francisco, CA?",tags:["Required","Logistics spec"]},
+          {n:"C10.07",text:"Does your company benefit from any EU EDIDP, EDF (European Defence Fund), or Horizon Europe grants that restrict technology transfer to non-EU entities?",tags:["Required","Technology transfer restriction"]},
+        ]
+      },
+    ]
+  },
+];
+let rfqExpandedAll = false;
+
+function getFilteredRFQSections() {
+  const sf = document.getElementById('rfqSectionFilter') ? document.getElementById('rfqSectionFilter').value : 'all';
+  const cf = document.getElementById('rfqCountryFilter') ? document.getElementById('rfqCountryFilter').value : 'all';
+  let sections = RFQ_SECTIONS.filter(sec => sf === 'all' || sec.id === sf || (sf === 'country' && sec.id === 'country'));
+  if (cf !== 'all') {
+    sections = RFQ_SECTIONS.filter(sec => sec.id === 'country');
+  }
+  return sections.map(sec => {
+    let groups = sec.groups;
+    if (cf !== 'all' && sec.id === 'country') {
+      const cmap = {china:'C1',germany:'C2',japan:'C3',southkorea:'C4',taiwan:'C5',switzerland:'C6',canada:'C7',uk:'C8',australia:'C9',eu:'C10'};
+      const prefix = cmap[cf] || '';
+      groups = groups.filter(g => g.cat.startsWith(prefix + ' ·') || g.cat.includes(prefix + ' ·'));
+    }
+    return Object.assign({}, sec, {groups});
+  }).filter(sec => sec.groups && sec.groups.length);
+}
+
+function renderRFQTab() {
+  const container = document.getElementById('rfqSections');
+  if (!container) return;
+  const sections = getFilteredRFQSections();
+  let totalQ = 0, totalReq = 0, totalGroups = 0;
+  container.innerHTML = sections.map((sec, sidx) => {
+    const qCount = sec.groups.reduce((sum, g) => sum + g.qs.length, 0);
+    totalQ += qCount; totalGroups += sec.groups.length;
+    sec.groups.forEach(g => g.qs.forEach(q => { if (q.tags.some(t => t === 'Required')) totalReq++; }));
+    const groupsHtml = sec.groups.map(g => `
+      <div class="rfq-group">
+        <div class="rfq-group-head">
+          <span class="rfq-dot" style="background:${g.dot}"></span>
+          <div class="rfq-group-title">${g.cat}</div>
+        </div>
+        <div class="rfq-q-list">
+          ${g.qs.map(q => `
+            <div class="rfq-q-item">
+              <div class="rfq-q-num">${q.n}</div>
+              <div class="rfq-q-text">
+                ${q.text}
+                <div class="rfq-tags">
+                  ${q.tags.map(tag => `<span class="rfq-tag ${tag === 'Required' ? 'req' : (tag === 'Preferred' ? 'pref' : 'info')}">${tag}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    const openClass = (!rfqExpandedAll && sidx === 0) || rfqExpandedAll ? 'open' : '';
+    return `
+      <div class="rfq-section">
+        <div class="rfq-section-head" data-rfq-target="rfqBody${sidx}">
+          <div class="rfq-section-left">
+            <div class="rfq-icon" style="background:${sec.bg};color:${sec.color}">${sec.icon}</div>
+            <div>
+              <div class="rfq-title">${sec.title}</div>
+              <div class="rfq-sub">${sec.sub}</div>
+            </div>
+          </div>
+          <div class="rfq-meta">
+            <span>${qCount} questions</span>
+            <span id="rfqChevron${sidx}" class="rfq-chevron ${openClass}">▶</span>
+          </div>
+        </div>
+        <div id="rfqBody${sidx}" class="rfq-section-body ${openClass}">${groupsHtml}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('rfqStatQ').textContent = totalQ;
+  document.getElementById('rfqStatReq').textContent = totalReq;
+  document.getElementById('rfqStatSec').textContent = sections.length;
+  document.getElementById('rfqStatCat').textContent = totalGroups;
+  container.querySelectorAll('.rfq-section-head').forEach((el, idx) => {
+    el.addEventListener('click', () => {
+      const body = document.getElementById(`rfqBody${idx}`);
+      const chev = document.getElementById(`rfqChevron${idx}`);
+      if (body) body.classList.toggle('open');
+      if (chev) chev.classList.toggle('open');
+    });
+  });
+}
+
+document.getElementById('rfqSectionFilter')?.addEventListener('change', renderRFQTab);
+document.getElementById('rfqCountryFilter')?.addEventListener('change', renderRFQTab);
+document.getElementById('rfqExpandCollapse')?.addEventListener('click', () => {
+  rfqExpandedAll = !rfqExpandedAll;
+  document.getElementById('rfqExpandCollapse').textContent = rfqExpandedAll ? 'Collapse All' : 'Expand All';
+  renderRFQTab();
+});
+renderRFQTab();
+</script>
+</body>
+</html>
